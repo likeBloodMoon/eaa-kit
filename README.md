@@ -1,6 +1,8 @@
 # eaa-kit
 
 [![CI](https://github.com/likeBloodMoon/eaa-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/likeBloodMoon/eaa-kit/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/eaa-kit)](https://www.npmjs.com/package/eaa-kit)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 eaa-kit checks a website against WCAG 2.2 AA and writes the accessibility statement the
 European Accessibility Act asks for. It is meant for freelancers and small agencies, who
@@ -22,6 +24,11 @@ npx eaa-kit checklist             # the manual review no engine can do for you
 npx eaa-kit detect                # what it makes of this project, and why
 npx eaa-kit doctor                # everything it needs here, checked on one screen
 ```
+
+![The HTML report: one critical and two serious violations, then what to fix first, with the fix written out](docs/images/html-report.png)
+
+The HTML report for the [test fixture site](examples/report.html). `--format html` writes it;
+the console, JSON, SARIF and Markdown versions are in [examples/](examples/).
 
 > **Not legal advice.** eaa-kit reports what an automated engine can and cannot determine
 > about your markup. Automated testing catches a minority of accessibility barriers, so a

@@ -9,6 +9,11 @@ move: the JSON report's `schemaVersion` and the baseline file's. Both are bumped
 a field is removed, renamed, or changes meaning — new fields may appear without one, so
 consumers must ignore what they do not recognise.
 
+## Unreleased
+
+- The HTML report's three count tiles line up again. A general list rule pushed every tile
+  after the first half a line down.
+
 ## 0.11.1 — 2026-11-22
 
 How eaa-kit is released, and nothing about what it does.

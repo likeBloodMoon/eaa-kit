@@ -635,6 +635,7 @@ footer { color: #4a4a4a; font-size: 0.9rem; }
 .scoreboard { list-style: none; display: flex; flex-wrap: wrap; gap: 0.75rem;
   padding: 0; margin: 1.25rem 0 2rem; }
 .tile { flex: 1 1 8rem; padding: 0.75rem 1rem; border: 1px solid; border-radius: 6px; }
+.scoreboard > li + li { margin-top: 0; }
 .tile .figure { display: block; font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
 .tile .label { font-size: 0.85rem; }
 .tile.critical { background: #fdeeee; border-color: #a01b1b; color: #7a1414; }
