@@ -46,7 +46,7 @@ jobs:
       # Browser mode is covered by the test suite, so the runner needs the
       # binary. Playwright itself is a devDependency; the browser is not.
       - name: Install Chromium for the browser-mode tests
-        run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
+        run: pnpm exec playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
 
       - run: pnpm lint
 
