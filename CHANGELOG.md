@@ -9,7 +9,10 @@ move: the JSON report's `schemaVersion` and the baseline file's. Both are bumped
 a field is removed, renamed, or changes meaning — new fields may appear without one, so
 consumers must ignore what they do not recognise.
 
-## Unreleased
+## 0.12.0 — 2026-12-19
+
+It plugs in: eaa-kit as a function for the tools built on it, and a report that says how
+the run ended.
 
 ### Added
 

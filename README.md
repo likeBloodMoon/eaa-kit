@@ -44,20 +44,16 @@ You need Node 22.22, 24.15, or 26 or newer. The odd-numbered lines (23, 25) are 
 supported, because jsdom, which the browserless engine is built on, supports only the
 even-numbered ones.
 
-## New in 0.11
+## New in 0.12
 
-- `--format markdown` writes a short summary for a CI job page or a pull request comment,
-  and `--summary <path>` writes it beside another format. The GitHub Action puts it on the
-  job page by default.
-- `init` writes a GitLab CI job or a Bitbucket pipeline when the repository lives there,
-  as well as the GitHub Actions workflow it wrote before.
-- From 1 January 2027, Swedish statements name Digitaliseringsmyndigheten instead of PTS.
-  The switch follows the date the statement is generated on, whichever version is
-  installed.
-- The HTML report prints cleanly, and with a baseline it says what changed since then.
-- Credentials given with `--header` or `--basic-auth` now go only to the audited site.
-  Before, a redirect to another host, or that site's own third-party assets in browser
-  mode, could receive them too.
+- `audit()`, a library API: `import { audit } from 'eaa-kit'` runs the audit as a function
+  and returns the JSON report with an outcome (`pass`, `fail`, `errored` or `not-audited`).
+  When nothing was audited, it says why and gives the command that fixes it. It prints
+  nothing and never runs your build unless asked to. See [the library API](docs/api.md).
+- The JSON report says how the run ended in `summary.outcome`, so a page that could not be
+  audited is never read as a clean one.
+- `eaa-kit audit --no-build` with nothing built ends with the build command to run.
+- jsdom 31, and a CI workflow from `init` on the Node 24 versions of the GitHub actions.
 
 The [changelog](CHANGELOG.md) has the rest, and every earlier release.
 

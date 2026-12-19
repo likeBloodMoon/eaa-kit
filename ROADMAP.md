@@ -37,12 +37,13 @@ having to learn the tool first. These releases get there:
   holes in the crawler and browser runner (credentials sent off-origin, and scans of
   hostile markup that could hang). *Moved to 0.12.0:* the report in the site's language,
   and the citations for all fifteen countries, both of which want people as much as code.
-- **0.12.0 — your language.** The HTML report in de, fr, nl, es and it, the citations
-  recorded for all fifteen countries, and the native-speaker reviews started. *Pulled
-  forward from 1.0:* `audit()`, the library API, with `summary.outcome` in the JSON report.
-  euready spawned the CLI and could not tell "nothing was built" from any other empty
-  stdout. Shipping it in 0.x gives the API a few releases of real use before 1.0 freezes
-  it.
+- **0.12.0 — it plugs in.** *Done:* `audit()`, the library API, pulled forward from 1.0,
+  with `summary.outcome` in the JSON report. euready spawned the CLI and could not tell
+  "nothing was built" from any other empty stdout. Shipping the API in 0.x gives it a few
+  releases of real use before 1.0 freezes it. The languages planned for 0.12.0 moved to
+  0.13.0 unchanged.
+- **0.13.0 — your language.** The HTML report in de, fr, nl, es and it, the citations
+  recorded for all fifteen countries, and the native-speaker reviews started.
 - **1.0.0 — the promise, kept.** A public `audit()` API, the contracts frozen under semver,
   and "everything works" shown by tests that run the tool the way its users do, on every
   platform, against real projects and hostile input. See
@@ -429,14 +430,17 @@ Each step is its own release, usable on its own, never a half-done step.
    - GitLab and Bitbucket workflows from `init`, and the `markdown` report format;
    - the HTML report's print layout, languages and "since last time";
    - Sweden's date switch, and the citations for all fifteen countries.
-4. **1.0.0-rc.N:**
-   - the `audit()` and `detect()` API, with the integrations moved onto it;
+4. **0.12.0:** `audit()` and `summary.outcome`, pulled forward for euready.
+5. **0.13.0:** the HTML report's languages and the citations, moved from 0.11.0 and 0.12.0.
+6. **1.0.0-rc.N:**
+   - the `detect()` API, and the integrations moved onto `audit()` (which shipped in
+     0.12.0);
    - the contract inventory and surface locks;
    - the acceptance and robustness harnesses;
    - the speed work measured against 0.9.x;
    - the README rewritten around the five jobs;
    - the reviews.
-5. **1.0.0:** the release-candidate loop and the soak, until the exit condition holds.
+7. **1.0.0:** the release-candidate loop and the soak, until the exit condition holds.
 
 ### Done means
 
