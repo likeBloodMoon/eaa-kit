@@ -213,18 +213,30 @@ async function readPage(
  * and names the next step for it. Where static output is not possible at all,
  * that step is `--url` rather than advice that cannot apply.
  */
-export async function emptyDirectoryHint(dir: string, cwd = process.cwd()): Promise<string> {
+export async function emptyDirectoryHint(
+  /** The directory somebody named, or undefined when the run looked for one itself. */
+  dir: string | undefined,
+  cwd = process.cwd(),
+): Promise<string> {
   // Both a missing directory and an empty one reach here, and telling somebody
   // a directory that is not there "holds no HTML files" reads as though the
   // tool never looked.
-  const head = (await exists(dir, cwd)) ? `${dir} holds no HTML files.` : `${dir} does not exist.`
+  const head =
+    dir === undefined
+      ? 'Found no built HTML to audit.'
+      : (await exists(dir, cwd))
+        ? `${dir} holds no HTML files.`
+        : `${dir} does not exist.`
 
   const { detectFramework } = await import('./frameworks.ts')
   const { readPackageJson } = await import('./project.ts')
   const detected = await detectFramework(cwd, await readPackageJson(cwd))
 
-  if (detected !== undefined) return frameworkAdvice(head, detected, cwd, dir)
-  return (await siblingAdvice(head, cwd, dir)) ?? generic(head)
+  // An empty `given` is a directory nobody named, which matches no output, so
+  // the advice lists where the framework writes rather than correcting a path.
+  const given = dir?.replace(/^\.\//, '') ?? ''
+  if (detected !== undefined) return frameworkAdvice(head, detected, cwd, given)
+  return (await siblingAdvice(head, cwd, given)) ?? generic(head)
 }
 
 /** Advice built from what the registry knows about this framework. */
@@ -232,16 +244,17 @@ async function frameworkAdvice(
   head: string,
   detected: Awaited<ReturnType<typeof import('./frameworks.ts').detectFramework>> & object,
   cwd: string,
-  dir: string,
+  /** The directory somebody named, without `./`, or '' when nobody did. */
+  given: string,
 ): Promise<string> {
   const { framework, outputs } = detected
-  const given = dir.replace(/^\.\//, '')
 
   // An output that already exists is a one-line answer rather than an
   // explanation, so it is checked before anything else is said.
   for (const output of outputs) {
     if (output !== given && (await exists(output, cwd))) {
-      return `${head} ${framework.name} writes to ${output}/, not ${dir}.\n  Try: eaa-kit audit ./${output}`
+      const instead = given === '' ? '' : `, not ./${given}`
+      return `${head} ${framework.name} writes to ${output}/${instead}.\n  Try: eaa-kit audit ./${output}`
     }
   }
 
@@ -290,9 +303,12 @@ async function frameworkAdvice(
 }
 
 /** Naming a build directory that is actually there beats listing the usual ones. */
-async function siblingAdvice(head: string, cwd: string, dir: string): Promise<string | undefined> {
+async function siblingAdvice(
+  head: string,
+  cwd: string,
+  given: string,
+): Promise<string | undefined> {
   const { FALLBACK_OUTPUTS } = await import('./frameworks.ts')
-  const given = dir.replace(/^\.\//, '')
   const found = await Promise.all(
     FALLBACK_OUTPUTS.map(async (name) =>
       name !== given && (await exists(name, cwd)) ? name : undefined,

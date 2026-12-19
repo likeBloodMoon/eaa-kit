@@ -181,6 +181,20 @@ describe('a CMS is detected and then left alone', () => {
 
     expect(await autoDetectSource(dir, { noBuild: true })).toBeUndefined()
   })
+
+  it('names the build it was told not to run', async () => {
+    // --no-build with nothing built: the next step is the build the reader can
+    // run themselves, as a command a tool can pass on.
+    const dir = await project({
+      'package.json': JSON.stringify({ scripts: { build: 'astro build' } }),
+      'pnpm-lock.yaml': '',
+    })
+
+    const detected = await autoDetectSource(dir, { noBuild: true })
+
+    expect(detected?.directory).toBeUndefined()
+    expect(detected?.unbuilt).toBe('pnpm run build')
+  })
 })
 
 describe('a site written by hand', () => {

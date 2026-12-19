@@ -595,6 +595,17 @@ async function resolveAutomatically(
   }
   // Nothing worked. The directory hint knows this project better than anything
   // here does, so it explains rather than a second message competing with it.
-  warn(await emptyDirectoryHint('./dist', cwd))
+  // No directory is named: nobody typed one, and "./dist does not exist" in a
+  // Next.js project sent people looking for a directory it never writes.
+  warn(await emptyDirectoryHint(undefined, cwd))
+  // With --no-build, the step that was skipped is the one to take. Said as a
+  // command so that a tool running this (euready, the library API) can hand it
+  // on rather than paraphrase a paragraph.
+  if (detected?.unbuilt !== undefined) {
+    nextStep({
+      command: detected.unbuilt,
+      why: 'build the site, then audit again; this run was told not to build',
+    })
+  }
   return undefined
 }

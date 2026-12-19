@@ -161,6 +161,17 @@ describe('emptyDirectoryHint', () => {
 
   const deps = (name: string): string => JSON.stringify({ devDependencies: { [name]: '1.0.0' } })
 
+  it('names no directory when nobody named one', async () => {
+    // Auto-detection found nothing. "./dist does not exist" in a Next.js
+    // project sent people looking for a directory Next.js never writes.
+    const dir = await project({ 'package.json': deps('next') })
+
+    const hint = await emptyDirectoryHint(undefined, dir)
+
+    expect(hint).toMatch(/^Found no built HTML to audit\. This is a Next\.js project\./)
+    expect(hint).not.toContain('./dist')
+  })
+
   it('points at an output that already exists', async () => {
     const dir = await project({ 'package.json': deps('next'), 'out/index.html': '<html>' })
 

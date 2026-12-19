@@ -405,6 +405,12 @@ export interface AutoSource {
    * between them: directories relative to the root, for the reader to choose.
    */
   sites?: string[]
+  /**
+   * The command that would build the site, when nothing was built and
+   * `noBuild` stopped this running it. The reader asked for no build, so the
+   * honest next step is the build they can run themselves.
+   */
+  unbuilt?: string
   /** Called when the audit is done, to stop anything this started. */
   cleanup?: () => Promise<void>
   /** What was done, for the reader. One line per step. */
@@ -491,7 +497,11 @@ export async function autoDetectSource(
   }
 
   const scripts = pkg.scripts ?? {}
-  if (options.noBuild) return undefined
+  if (options.noBuild) {
+    return scripts['build'] === undefined
+      ? undefined
+      : { steps, unbuilt: await scriptLabel(cwd, 'build') }
+  }
 
   // Nothing built yet. The project knows how to build itself, so ask it to,
   // rather than telling somebody to go and do it and come back.
