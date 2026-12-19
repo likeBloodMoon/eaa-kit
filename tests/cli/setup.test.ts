@@ -69,7 +69,7 @@ describe('workflowFor', () => {
     })
 
     expect(yaml).toContain('branches: [trunk]')
-    expect(yaml).toContain('uses: pnpm/action-setup@v4')
+    expect(yaml).toContain('uses: pnpm/action-setup@v6')
     // No packageManager field, so the version action-setup needs is given.
     expect(yaml).toContain('version: 10')
     expect(yaml).toContain('install-command: pnpm install --frozen-lockfile')

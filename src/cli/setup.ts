@@ -247,7 +247,7 @@ function githubWorkflow(facts: ProjectFacts, inputs: WorkflowInputs): string {
   const setup: string[] = []
   if (manager === 'pnpm') {
     setup.push(
-      '      - uses: pnpm/action-setup@v4',
+      '      - uses: pnpm/action-setup@v6',
       // action-setup reads the version from packageManager; without that field
       // it stops with "No pnpm version is specified".
       ...(facts.pinsPackageManager ? [] : ['        with:', '          version: 10']),
@@ -289,9 +289,9 @@ function githubWorkflow(facts: ProjectFacts, inputs: WorkflowInputs): string {
     '  audit:',
     '    runs-on: ubuntu-latest',
     '    steps:',
-    '      - uses: actions/checkout@v6',
+    '      - uses: actions/checkout@v7',
     ...setup,
-    '      - uses: actions/setup-node@v6',
+    '      - uses: actions/setup-node@v7',
     '        with:',
     '          node-version: 22',
     // The exact release that wrote this file. There is no moving tag to

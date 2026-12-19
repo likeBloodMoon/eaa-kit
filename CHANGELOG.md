@@ -11,8 +11,38 @@ consumers must ignore what they do not recognise.
 
 ## Unreleased
 
+### Added
+
+- **`audit()`, a library API.** `import { audit } from 'eaa-kit'` runs the audit command
+  as a function and returns the JSON report with an outcome: `pass`, `fail`, `errored`
+  (some pages could not be audited) or `not-audited` (nothing was, and `problem` says why,
+  with the command that fixes it). It prints nothing, reads the project's `eaa.config` as
+  the CLI does, and never runs the project's build unless `build: true` is passed. Tools
+  that spawned the CLI and parsed its stdout, such as euready, could not tell "nothing was
+  built" from any other empty stdout. See [the library API](docs/api.md). The JSON report
+  types are exported with it.
+- **`summary.outcome` in the JSON report**: `pass`, `fail` or `errored`, the exit code in
+  words. A program reading the report no longer has to know that a page nobody could audit
+  makes the run exit 2 even when nothing else failed. `schemaVersion` stays at 2, since
+  the field is new.
+
+### Fixed
+
+- `eaa-kit audit --no-build` in a project with nothing built names the build it skipped,
+  as the command to run (`pnpm run build`), where it used to stop at a paragraph.
+- With no directory given and nothing built, the warning no longer says "./dist does not
+  exist". Nobody named `./dist`, and in a Next.js project it sent people looking for a
+  directory Next.js never writes. It now says it found no built HTML, then where this
+  framework writes.
 - The HTML report's three count tiles line up again. A general list rule pushed every tile
   after the first half a line down.
+
+### Changed
+
+- jsdom 31, which reads computed styles and matches selectors faster on pages with many
+  style rules. Its Node range is the one eaa-kit already requires.
+- The CI workflow `init` writes uses `actions/checkout@v7`, `actions/setup-node@v7` and
+  `pnpm/action-setup@v6`, which run on Node 24.
 
 ## 0.11.1 — 2026-11-22
 
