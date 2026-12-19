@@ -235,6 +235,18 @@ covers SvelteKit and Remix as well, integrations for
 [GitHub Action](docs/integrations.md#github-actions). GitLab and Bitbucket have
 [pipelines of their own](docs/integrations.md#gitlab-ci).
 
+A tool that builds on eaa-kit can call it as a function instead of spawning the CLI:
+
+```ts
+import { audit } from 'eaa-kit'
+
+const { outcome, report, problem } = await audit({ cwd: projectRoot })
+// outcome: 'pass' | 'fail' | 'errored' | 'not-audited'
+```
+
+It returns the JSON report, says why when nothing was audited, and prints nothing. See
+[the library API](docs/api.md).
+
 ## Documentation
 
 | | |
@@ -248,6 +260,7 @@ covers SvelteKit and Remix as well, integrations for
 | [Recording a manual review](docs/review.md) | The `checklist` command, the record, and what a review is not allowed to do |
 | [Report formats](docs/reports.md) | The JSON contract, SARIF, the Markdown summary and the HTML report |
 | [Integrations](docs/integrations.md) | The build plugins, the GitHub Action, GitLab CI and Bitbucket Pipelines |
+| [Library API](docs/api.md) | `audit()`, for tools that build on eaa-kit |
 
 Generated output for every format is checked in under [examples/](examples).
 

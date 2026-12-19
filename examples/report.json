@@ -14,6 +14,7 @@
     "baseUrl": null
   },
   "summary": {
+    "outcome": "fail",
     "pages": 5,
     "pagesWithViolations": 1,
     "pagesNotAudited": 0,

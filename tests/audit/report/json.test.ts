@@ -149,6 +149,20 @@ describe('per-page results', () => {
     expect(doc.pages[0]?.error).toBe('axe-core timed out after 30000ms')
     expect(doc.pages[0]?.passes).toEqual([])
     expect(doc.summary.pagesNotAudited).toBe(1)
+    // Exit 2, and said so in the document, so a program reading it cannot take
+    // a page nobody audited for a clean one.
+    expect(doc.summary.outcome).toBe('errored')
+  })
+
+  it('says how the run ended, in the terms of the exit code', () => {
+    // The fixture site has serious violations, so under the default threshold
+    // it fails, and with the threshold above anything it found it passes.
+    expect(report.summary.outcome).toBe('fail')
+    const clean = buildJsonReport(
+      audits.map((audit) => ({ ...audit, violations: [] })),
+      { directory: './dist', failOn: 'serious', completeness: complete(), now: NOW },
+    )
+    expect(clean.summary.outcome).toBe('pass')
   })
 
   it('uses null for pages that audited fine', () => {

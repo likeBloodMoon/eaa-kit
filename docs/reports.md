@@ -65,6 +65,7 @@ A complete generated document is checked in at
     "baseUrl": null                             // string when --base-url was used
   },
   "summary": {
+    "outcome": "fail",                          // "pass" | "fail" | "errored": the exit code, 0 | 1 | 2
     "pages": 5,
     "pagesWithViolations": 1,
     "pagesNotAudited": 0,

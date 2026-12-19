@@ -3,10 +3,28 @@
  *
  *   import { defineConfig } from 'eaa-kit'
  *
- * The CLI is a separate entry, so importing this does not pull in jsdom or
- * axe-core.
+ * or by a tool that wants an audit without spawning the CLI:
+ *
+ *   import { audit } from 'eaa-kit'
+ *   const { outcome, report } = await audit({ cwd: projectRoot })
+ *
+ * The CLI is a separate entry, and `audit` imports the engines only when it is
+ * called, so importing this does not pull in jsdom or axe-core.
  */
 
+export type { AuditMessage, AuditOptions, AuditOutcome, AuditResult } from './api.ts'
+export { audit } from './api.ts'
+export type { ImpactLevel } from './audit/impact.ts'
+export type {
+  JsonFinding,
+  JsonIncomplete,
+  JsonNode,
+  JsonPage,
+  JsonReport,
+  JsonRule,
+  JsonSummary,
+  ReportOutcome,
+} from './audit/report/json.ts'
 export type {
   AssessmentMethod,
   ComplianceStatus,
@@ -30,6 +48,7 @@ export {
 } from './config/define.ts'
 export type { LoadConfigOptions, LoadedConfig } from './config/load.ts'
 export { CONFIG_FILENAMES, findConfigFile, loadConfig } from './config/load.ts'
+export type { NextStep } from './next.ts'
 export { StatementError } from './statement/error.ts'
 export type { EvidenceInput, EvidenceProblem, EvidenceSeverity } from './statement/evidence.ts'
 export { checkStatementEvidence, refuses } from './statement/evidence.ts'

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import pc from 'picocolors'
@@ -19,16 +20,69 @@ import type { BaselineCommandOptions } from './baseline.ts'
  * what stops the two commands drifting into disagreeing about what a run is.
  */
 
+/**
+ * One line a command said while it ran, as the library API hands it back.
+ *
+ * `info` is progress, `warning` and `error` are what the CLI prefixes with
+ * those words, and `advice` is what it prints in yellow without a prefix.
+ */
+export interface CommandMessage {
+  level: 'info' | 'warning' | 'error' | 'advice'
+  text: string
+  /**
+   * The commands that get past it, when there are any: usually one, and one per
+   * site when a monorepo leaves the choice of site to the reader.
+   */
+  next?: NextStep[]
+}
+
+/**
+ * Where a command's output goes when it is not the terminal.
+ *
+ * The library API runs the same code the CLI does, and a function that writes
+ * to its caller's stderr is not a library: somebody embedding eaa-kit in their
+ * own tool gets progress lines in the middle of theirs. AsyncLocalStorage rather
+ * than a module variable, so two audits started side by side in one process
+ * each collect their own lines and neither one's report lands in the other.
+ */
+export interface CommandCapture {
+  messages: CommandMessage[]
+  /** What the command would have written to stdout. */
+  stdout: string
+  /** Called with each message as it is said, for a caller showing progress. */
+  onMessage?: (message: CommandMessage) => void
+}
+
+const capture = new AsyncLocalStorage<CommandCapture>()
+
+/** Run `work` with everything it says collected into `into` instead of printed. */
+export function captured<T>(into: CommandCapture, work: () => Promise<T>): Promise<T> {
+  return capture.run(into, work)
+}
+
+/** Records a message when output is being captured. False means print it. */
+function record(message: CommandMessage): boolean {
+  const into = capture.getStore()
+  if (into === undefined) return false
+  into.messages.push(message)
+  into.onMessage?.(message)
+  return true
+}
+
 /** Progress and diagnostics go to stderr, so the report can be piped away. */
 export function note(message: string): void {
+  if (record({ level: 'info', text: message })) return
   process.stderr.write(pc.dim(`${message}\n`))
 }
 
 export function warn(message: string): void {
+  if (record({ level: 'warning', text: message })) return
   process.stderr.write(`${pc.yellow('warning')} ${message}\n`)
 }
 
 export function fail(message: string, next?: NextStep): void {
+  if (record({ level: 'error', text: message, ...(next === undefined ? {} : { next: [next] }) }))
+    return
   process.stderr.write(`${pc.red('error')} ${message}\n`)
   if (next !== undefined) nextStep(next)
 }
@@ -41,8 +95,21 @@ export function failWith(cause: Error): void {
   fail(cause.message, nextStepOf(cause))
 }
 
-/** The line under an error that says what to type. */
+/**
+ * The line under an error that says what to type.
+ *
+ * Captured, it is attached to the last warning or error, which is the one it
+ * belongs to — an explanatory note can sit between the two — so a caller
+ * reading the messages does not have to pair them up.
+ */
 export function nextStep(next: NextStep): void {
+  const into = capture.getStore()
+  if (into !== undefined) {
+    const owner = into.messages.findLast((m) => m.level === 'warning' || m.level === 'error')
+    if (owner === undefined) record({ level: 'info', text: next.command, next: [next] })
+    else owner.next = [...(owner.next ?? []), next]
+    return
+  }
   process.stderr.write(`  ${pc.cyan('→')} ${pc.bold(next.command)}  ${pc.dim(next.why)}\n`)
 }
 
@@ -51,6 +118,7 @@ export function nextStep(next: NextStep): void {
  * gone wrong, but what happens next is theirs to get right.
  */
 export function advise(message: string): void {
+  if (record({ level: 'advice', text: message })) return
   process.stderr.write(pc.yellow(`${message}\n`))
 }
 
@@ -141,7 +209,9 @@ export async function emitDocument(
   cwd: string,
 ): Promise<void> {
   if (output === undefined) {
-    process.stdout.write(body)
+    const into = capture.getStore()
+    if (into === undefined) process.stdout.write(body)
+    else into.stdout += body
     return
   }
   const target = path.resolve(cwd, output)

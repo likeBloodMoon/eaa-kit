@@ -38,7 +38,11 @@ having to learn the tool first. These releases get there:
   hostile markup that could hang). *Moved to 0.12.0:* the report in the site's language,
   and the citations for all fifteen countries, both of which want people as much as code.
 - **0.12.0 — your language.** The HTML report in de, fr, nl, es and it, the citations
-  recorded for all fifteen countries, and the native-speaker reviews started.
+  recorded for all fifteen countries, and the native-speaker reviews started. *Pulled
+  forward from 1.0:* `audit()`, the library API, with `summary.outcome` in the JSON report.
+  euready spawned the CLI and could not tell "nothing was built" from any other empty
+  stdout. Shipping it in 0.x gives the API a few releases of real use before 1.0 freezes
+  it.
 - **1.0.0 — the promise, kept.** A public `audit()` API, the contracts frozen under semver,
   and "everything works" shown by tests that run the tool the way its users do, on every
   platform, against real projects and hostile input. See

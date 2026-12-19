@@ -98,7 +98,25 @@ export interface JsonPage {
   reusedFrom?: string
 }
 
+/**
+ * How the run ended, in the terms of the CLI's exit code, so a program reading
+ * the report does not have to reconstruct the rule that produced it.
+ *
+ * - `pass`: exit 0. Nothing at or above `failOn`, and every collected page was
+ *   audited. Never a statement of conformance, and not a statement that every
+ *   page there is was reached: `completeness.complete` answers that.
+ * - `fail`: exit 1. `failing` is above zero.
+ * - `errored`: exit 2. Some pages could not be audited (`pagesNotAudited`), so
+ *   the run reached no verdict on them, whatever it found on the rest.
+ */
+export type ReportOutcome = 'pass' | 'fail' | 'errored'
+
 export interface JsonSummary {
+  /**
+   * How the run ended. Added in 0.12.0: a consumer reading an older report
+   * finds it absent, and derives it from `pagesNotAudited` and `failing`.
+   */
+  outcome: ReportOutcome
   pages: number
   pagesWithViolations: number
   pagesNotAudited: number
@@ -273,10 +291,15 @@ export function buildSummary(audits: readonly PageAudit[], failOn: ImpactLevel):
     inapplicable += audit.inapplicable.length
   }
 
+  const pagesNotAudited = audits.filter((audit) => audit.error).length
+  const failing = countAtOrAbove(audits, failOn)
   return {
+    // The order the CLI decides its exit code in: a page nobody could audit
+    // makes the run unfinished even when the pages that were audited failed.
+    outcome: pagesNotAudited > 0 ? 'errored' : failing > 0 ? 'fail' : 'pass',
     pages: audits.length,
     pagesWithViolations: audits.filter((audit) => audit.violations.length > 0).length,
-    pagesNotAudited: audits.filter((audit) => audit.error).length,
+    pagesNotAudited,
     violations,
     violatingElements,
     byImpact,
@@ -285,7 +308,7 @@ export function buildSummary(audits: readonly PageAudit[], failOn: ImpactLevel):
     passes,
     inapplicable,
     failOn,
-    failing: countAtOrAbove(audits, failOn),
+    failing,
     accepted,
   }
 }
