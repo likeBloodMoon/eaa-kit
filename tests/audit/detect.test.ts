@@ -44,7 +44,7 @@ describe('eaa-kit detect, over every stack fixture', () => {
     const detected = JSON.parse(JSON.stringify(await detectProject(copy)))
     const expectedFile = path.join(STACKS, stack, 'expected.json')
 
-    if (process.env['UPDATE_STACKS'] === '1') {
+    if (process.env.UPDATE_STACKS === '1') {
       await writeFile(expectedFile, `${JSON.stringify(detected, null, 2)}\n`)
     }
     expect(detected).toEqual(JSON.parse(await readFile(expectedFile, 'utf8')))

@@ -233,7 +233,7 @@ describe('impact to level mapping', () => {
     )
 
     expect(levels['image-alt']).toBe('error')
-    expect(levels['blink']).toBe('error')
+    expect(levels.blink).toBe('error')
     expect(levels['html-xml-lang-mismatch']).toBe('warning')
     expect(levels['aria-deprecated-role']).toBe('note')
   })

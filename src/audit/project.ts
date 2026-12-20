@@ -213,7 +213,7 @@ function scriptCommand(manager: string, script: string): { command: string; args
   const verb = manager === 'deno' ? 'task' : 'run'
   if (process.platform !== 'win32') return { command: manager, args: [verb, script] }
   return {
-    command: process.env['ComSpec'] ?? 'cmd.exe',
+    command: process.env.ComSpec ?? 'cmd.exe',
     args: ['/d', '/s', '/c', `${manager} ${verb} ${script}`],
   }
 }
@@ -498,14 +498,14 @@ export async function autoDetectSource(
 
   const scripts = pkg.scripts ?? {}
   if (options.noBuild) {
-    return scripts['build'] === undefined
+    return scripts.build === undefined
       ? undefined
       : { steps, unbuilt: await scriptLabel(cwd, 'build') }
   }
 
   // Nothing built yet. The project knows how to build itself, so ask it to,
   // rather than telling somebody to go and do it and come back.
-  if (scripts['build'] !== undefined) {
+  if (scripts.build !== undefined) {
     step('No build found; running the project build first')
     const built = await runScript(cwd, 'build')
     if (!built.ok) {
@@ -566,7 +566,7 @@ async function serveNext(
   ) {
     options = { command: { bin: process.execPath, args: ['server.js'], cwd: standalone } }
     how = `node ${toPosix(path.join(dist, 'standalone', 'server.js'))}`
-  } else if (scripts['start'] !== undefined) {
+  } else if (scripts.start !== undefined) {
     how = await scriptLabel(cwd, 'start')
   } else {
     const bin = path.join(cwd, 'node_modules', 'next', 'dist', 'bin', 'next')

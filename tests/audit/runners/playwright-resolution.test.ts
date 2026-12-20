@@ -185,7 +185,7 @@ describe('isInstalledFor', () => {
       false,
     ],
     [path.join(path.sep, 'opt', 'npm-tools', 'node_modules', 'playwright', 'index.js'), false],
-    [path.join(project + '-other', 'node_modules', 'playwright', 'index.js'), false],
+    [path.join(`${project}-other`, 'node_modules', 'playwright', 'index.js'), false],
   ])("%s is the project's own: %s", (resolved, expected) => {
     expect(isInstalledFor(resolved, project)).toBe(expected)
   })

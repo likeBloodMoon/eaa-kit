@@ -184,7 +184,7 @@ describe('credentials', () => {
     )
 
     expect(options.headers?.['X-Preview-Token']).toBe('letmein')
-    expect(options.headers?.['Authorization']).toMatch(/^Basic /)
+    expect(options.headers?.Authorization).toMatch(/^Basic /)
     // The flags themselves never reach the command options.
     expect(options).not.toHaveProperty('header')
     expect(options).not.toHaveProperty('basicAuth')
@@ -193,7 +193,7 @@ describe('credentials', () => {
   it('reach the baseline command the same way', () => {
     const { options } = baselineInvocation(undefined, {}, { basicAuth: 'alex:hunter2' })
 
-    expect(options.headers?.['Authorization']).toMatch(/^Basic /)
+    expect(options.headers?.Authorization).toMatch(/^Basic /)
   })
 
   it('are absent when nobody passed any', () => {

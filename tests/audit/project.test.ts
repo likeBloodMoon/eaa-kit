@@ -132,7 +132,7 @@ describe('readPackageJson', () => {
   it('reads the scripts', async () => {
     const dir = await project({ 'package.json': JSON.stringify({ scripts: { build: 'vite' } }) })
 
-    expect((await readPackageJson(dir))?.scripts?.['build']).toBe('vite')
+    expect((await readPackageJson(dir))?.scripts?.build).toBe('vite')
   })
 
   it.each([

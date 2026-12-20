@@ -3,7 +3,6 @@ import axe from 'axe-core'
 import { JSDOM, VirtualConsole } from 'jsdom'
 import type { CollectedPage } from '../collect.ts'
 import {
-  type BlindRule,
   blindRulesInScope,
   DEFAULT_PAGE_TIMEOUT_MS,
   DEFAULT_TAGS,

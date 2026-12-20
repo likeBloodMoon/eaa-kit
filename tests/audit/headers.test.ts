@@ -76,7 +76,7 @@ describe('the headers a run sends', () => {
       basicAuth: 'alex:hunter2',
     })
 
-    expect(headers?.['Authorization']).toBe('Bearer typed')
+    expect(headers?.Authorization).toBe('Bearer typed')
   })
 })
 

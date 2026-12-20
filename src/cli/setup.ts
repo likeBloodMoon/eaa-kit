@@ -202,8 +202,7 @@ async function projectFacts(inputs: WorkflowInputs): Promise<ProjectFacts> {
   // Deno runs a package.json script as a task too; npm and the rest cannot run
   // a Deno task.
   const hasBuild =
-    pkg?.scripts?.['build'] !== undefined ||
-    (manager === 'deno' && deno?.tasks?.['build'] !== undefined)
+    pkg?.scripts?.build !== undefined || (manager === 'deno' && deno?.tasks?.build !== undefined)
   return {
     manager,
     pinsPackageManager:

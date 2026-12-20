@@ -170,13 +170,13 @@ export async function detectProject(cwd: string): Promise<ProjectDetection> {
   const nextFacts = isNext ? await readNext(cwd) : undefined
   const servesAfterBuild = isNext && nextFacts?.output !== 'export'
   const serveScript = servesAfterBuild
-    ? scripts['start'] !== undefined
+    ? scripts.start !== undefined
       ? run('start')
       : 'next start'
     : ['start', 'preview', 'serve'].filter((name) => scripts[name] !== undefined).map(run)[0]
   const withNext = nextFacts === undefined ? {} : { next: nextFacts }
 
-  if (scripts['build'] !== undefined) {
+  if (scripts.build !== undefined) {
     const expected = base.outputs[0]
     if (servesAfterBuild) {
       return {

@@ -176,10 +176,10 @@ function context(options: ConsoleReportOptions): Context {
 function supportsUnicode(): boolean {
   if (process.platform !== 'win32') return true
   return Boolean(
-    process.env['WT_SESSION'] ||
-      process.env['TERM_PROGRAM'] ||
-      process.env['ConEmuTask'] ||
-      process.env['TERM'],
+    process.env.WT_SESSION ||
+      process.env.TERM_PROGRAM ||
+      process.env.ConEmuTask ||
+      process.env.TERM,
   )
 }
 
