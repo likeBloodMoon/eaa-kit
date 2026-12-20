@@ -123,6 +123,13 @@ describe('eaa-kit doctor', () => {
     expect(check(result.checks, 'Site')).toMatchObject({ status: 'fail', fix: 'mkdocs build' })
   })
 
+  it('says there is nothing to audit once, not twice', async () => {
+    const result = await runDoctor(await stack('mkdocs'), healthy)
+    const detail = check(result.checks, 'Site')?.detail ?? ''
+
+    expect(detail).toBe('nothing to audit yet: build the site with mkdocs build first')
+  })
+
   it('finds a GitLab or Bitbucket pipeline as well as a GitHub workflow', async () => {
     const gitlab = await runDoctor(
       await stack('astro', { '.gitlab-ci.yml': 'script: npx eaa-kit audit' }),

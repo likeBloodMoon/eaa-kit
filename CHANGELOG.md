@@ -9,6 +9,25 @@ move: the JSON report's `schemaVersion` and the baseline file's. Both are bumped
 a field is removed, renamed, or changes meaning — new fields may appear without one, so
 consumers must ignore what they do not recognise.
 
+## Unreleased
+
+### Fixed
+
+- **`doctor` no longer says it twice.** A project with nothing to audit was reported as
+  "nothing to audit: an audit would do nothing: …". It now reads "nothing to audit: …", or
+  "nothing to audit yet: build the site with … first" when a build would fix it.
+- **The packaged-install check ignores `NODE_PATH`.** On a machine with a global
+  Playwright, "no Playwright at all" was given that one and failed. The check now tests
+  the project it set up rather than whatever the machine has installed.
+
+### Changed
+
+- The comments in `diff` now describe what it does: an entry is an element on one page, so
+  a violation that moved pages shows as added on the new page. The behaviour is unchanged;
+  the old comment said a moved violation counted as the same one.
+- Lint clean-up (literal keys, unused imports) and the Biome schema matched to the
+  installed CLI. No change in behaviour.
+
 ## 0.12.0 — 2026-12-19
 
 It plugs in: eaa-kit as a function for the tools built on it, and a report that says how

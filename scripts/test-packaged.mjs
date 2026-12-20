@@ -145,6 +145,11 @@ async function makeProject(root, name, playwright) {
 }
 
 /** The CLI, run from the project exactly as an installed binary would be. */
+function withoutNodePath(env) {
+  const { NODE_PATH: _ignored, ...rest } = env
+  return rest
+}
+
 function runCli(entry, project, args, timeout = TIMEOUT_MS) {
   const started = Date.now()
   const result = spawnSync(process.execPath, [entry, ...args], {
@@ -152,7 +157,10 @@ function runCli(entry, project, args, timeout = TIMEOUT_MS) {
     encoding: 'utf8',
     timeout,
     // Inherited so PLAYWRIGHT_BROWSERS_PATH keeps pointing wherever CI put it.
-    env: process.env,
+    // NODE_PATH is the exception: a machine with a global Playwright on it
+    // would otherwise hand one to the project that is meant to have none, and
+    // "no Playwright at all" would test whatever that machine had installed.
+    env: withoutNodePath(process.env),
   })
   return {
     status: result.status,

@@ -114,7 +114,13 @@ function siteCheck(detection: import('../audit/detect.ts').ProjectDetection): Do
       return {
         label,
         status: 'fail',
-        detail: `nothing to audit: an audit would ${detection.summary}`,
+        // The summary for this plan already opens with "do nothing:" or "do
+        // nothing yet:", which read twice as "nothing to audit: an audit would
+        // do nothing: …". Keep its reason and its "yet", drop the repetition.
+        detail: detection.summary.replace(
+          /^do nothing( yet)?:\s*/,
+          (_match, yet: string | undefined) => `nothing to audit${yet ?? ''}: `,
+        ),
         fix: inner.build ?? 'npx eaa-kit audit ./path/to/build',
       }
     case 'choose-site':

@@ -14,10 +14,12 @@ import { type ImpactLevel, impactRank, isImpactLevel } from './impact.ts'
  * anybody — two reports, and the difference between them.
  *
  * Identity comes from `elementFingerprint`, the same function the baseline and
- * SARIF use, so all three agree on what one defect is. A violation that moved
- * to another page is the same violation; a violation whose markup changed is a
- * different one, which is the conservative reading and the one that avoids
- * quietly calling something fixed.
+ * SARIF use, so all three agree on what one defect is. Each entry is that
+ * fingerprint on one page: the same element on two pages is two entries, and
+ * one that moved from one page to another shows as added on the new page and,
+ * if the old page was audited again, fixed on the old one. A violation whose
+ * markup changed is a different one, which is the conservative reading and the
+ * one that avoids quietly calling something fixed.
  *
  * The refusal that matters is `unmeasured`. A violation missing from the second
  * run has two possible explanations — somebody fixed it, or nothing looked at
