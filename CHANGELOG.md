@@ -9,7 +9,9 @@ move: the JSON report's `schemaVersion` and the baseline file's. Both are bumped
 a field is removed, renamed, or changes meaning — new fields may appear without one, so
 consumers must ignore what they do not recognise.
 
-## Unreleased
+## 0.12.1 — 2026-12-21
+
+Small fixes: a doubled message in `doctor`, and a release check that tested the machine it ran on.
 
 ### Fixed
 
