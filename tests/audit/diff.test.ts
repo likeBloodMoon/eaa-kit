@@ -179,6 +179,74 @@ describe('diffReports', () => {
 
     expect(diff.base.complete).toBeUndefined()
   })
+
+  it('refuses to call a violation fixed on a page the later run reused from its cache', async () => {
+    const head = report([{ path: 'index.html' }]) as { pages: Array<Record<string, unknown>> }
+    // biome-ignore lint/style/noNonNullAssertion: the report above has one page
+    head.pages[0]!.reusedFrom = '2026-08-19'
+
+    const diff = await compare(
+      report([{ path: 'index.html', violations: [{ ruleId: 'image-alt' }] }]),
+      head,
+    )
+
+    expect(diff.fixed).toEqual([])
+    expect(diff.unmeasured.map((entry) => entry.ruleId)).toEqual(['image-alt'])
+  })
+
+  it('counts an element listed twice on one page once', async () => {
+    const twice = { ruleId: 'image-alt' }
+    const diff = await compare(
+      report([{ path: 'index.html' }]),
+      report([{ path: 'index.html', violations: [twice, twice] }]),
+    )
+
+    expect(diff.added).toHaveLength(1)
+  })
+
+  it('lists the worst first, then by page, rule and selector', async () => {
+    const diff = await compare(
+      report([{ path: 'index.html' }, { path: 'about.html' }]),
+      report([
+        {
+          path: 'index.html',
+          violations: [
+            { ruleId: 'region', impact: 'moderate', html: '<div>', target: ['div'] },
+            { ruleId: 'image-alt', impact: 'critical', html: '<img b>', target: ['img.b'] },
+            { ruleId: 'image-alt', impact: 'critical', html: '<img a>', target: ['img.a'] },
+          ],
+        },
+        { path: 'about.html', violations: [{ ruleId: 'image-alt', impact: 'critical' }] },
+      ]),
+    )
+
+    expect(diff.added.map((entry) => `${entry.impact} ${entry.page} ${entry.selector}`)).toEqual([
+      'critical about.html img',
+      'critical index.html img.a',
+      'critical index.html img.b',
+      'moderate index.html div',
+    ])
+  })
+
+  it('reads an impact it does not recognise as none rather than refusing the report', async () => {
+    const diff = await compare(
+      report([{ path: 'index.html' }]),
+      report([
+        { path: 'index.html', violations: [{ ruleId: 'image-alt', impact: 'apocalyptic' }] },
+      ]),
+    )
+
+    expect(diff.added[0]?.impact).toBeNull()
+  })
+
+  it('falls back to the rule id when the report has no help text for it', async () => {
+    const diff = await compare(
+      report([{ path: 'index.html' }]),
+      report([{ path: 'index.html', violations: [{ ruleId: 'region' }] }]),
+    )
+
+    expect(diff.added[0]?.help).toBe('region')
+  })
 })
 
 describe('readReport', () => {
@@ -190,6 +258,28 @@ describe('readReport', () => {
 
   it('refuses a file that is not a report', async () => {
     await expect(parsed({ hello: 'world' })).rejects.toThrow(DiffError)
+  })
+
+  it('reads a report with only the fields it requires, filling in the rest', async () => {
+    const minimal = await parsed({ schemaVersion: SCHEMA_VERSION, generatedAt: '2026-08-20' })
+
+    expect(minimal.pages).toEqual([])
+    expect(minimal.rules).toEqual({})
+    expect(minimal.target.source).toBe('')
+  })
+
+  it('names the file and the problem when it is not JSON', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'eaa-kit-diff-'))
+    dirs.push(dir)
+    await writeFile(path.join(dir, 'broken.json'), '{ "schemaVersion": ')
+
+    await expect(readReport('broken.json', dir)).rejects.toThrow(/broken\.json is not valid JSON/)
+  })
+
+  it('says where in the file the shape went wrong', async () => {
+    await expect(
+      parsed(report([{ path: 'index.html' }], { pages: [{ path: 42 }] })),
+    ).rejects.toThrow(/at pages\.0\.path/)
   })
 
   it('names a file that is not there rather than throwing a system error', async () => {

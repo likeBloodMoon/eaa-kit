@@ -292,4 +292,140 @@ describe('the stored format', () => {
 
     expect(second.get(page())).toBeUndefined()
   })
+
+  it('keeps every part of a result it stores, findings included', async () => {
+    const cwd = await workspace()
+    const violation = {
+      ruleId: 'image-alt',
+      help: 'Images must have alternative text',
+      helpUrl: 'https://dequeuniversity.com/rules/axe/4.13/image-alt',
+      successCriteria: ['1.1.1'],
+      enClauses: ['9.1.1.1'],
+      tags: ['wcag2a'],
+      impact: 'critical',
+      nodes: [{ html: '<img src="a.png">', target: ['img'], failureSummary: 'Fix this' }],
+    }
+    const incomplete = {
+      ...violation,
+      ruleId: 'color-contrast',
+      impact: null,
+      nodes: [{ html: '<p>x</p>', target: ['p'] }],
+      reason: 'engine-limitation' as const,
+      reasonDetail: 'jsdom does not lay out the page',
+    }
+    const pass = {
+      ruleId: 'html-has-lang',
+      help: '',
+      helpUrl: '',
+      successCriteria: [],
+      enClauses: [],
+      tags: [],
+    }
+    const first = await openCache(INPUTS, { cwd, today: TODAY })
+    first.put(
+      page(),
+      audit({
+        violations: [violation],
+        incomplete: [incomplete],
+        passes: [pass],
+        inapplicable: [pass],
+      } as Partial<PageAudit>),
+    )
+    await first.flush()
+
+    const entry = (await openCache(INPUTS, { cwd, today: TODAY })).get(page())
+
+    expect(entry).toMatchObject({
+      page: 'index.html',
+      cachedOn: '2026-09-10',
+      violations: [violation],
+      incomplete: [incomplete],
+      passes: [pass],
+      inapplicable: [pass],
+    })
+  })
+
+  it('reads an entry with its optional fields missing as their defaults, not as a miss', async () => {
+    const cwd = await workspace()
+    const first = await openCache(INPUTS, { cwd, today: TODAY })
+    first.put(page(), audit())
+    await first.flush()
+    // Written by hand with only the fields that have no default: what an
+    // entry from a version with fewer optional fields would look like.
+    await writeFile(
+      path.join(cwd, DEFAULT_CACHE_DIR, `${pageKey(page())}.json`),
+      JSON.stringify({
+        schemaVersion: CACHE_SCHEMA_VERSION,
+        page: 'index.html',
+        cachedOn: '2026-09-01',
+        violations: [{ ruleId: 'image-alt', nodes: [{ html: '<img>' }] }],
+        incomplete: [{ ruleId: 'color-contrast', reason: 'needs-review' }],
+        passes: [{ ruleId: 'html-has-lang' }],
+      }),
+      'utf8',
+    )
+
+    const entry = (await openCache(INPUTS, { cwd, today: TODAY })).get(page())
+
+    expect(entry?.violations).toEqual([
+      {
+        ruleId: 'image-alt',
+        help: '',
+        helpUrl: '',
+        successCriteria: [],
+        enClauses: [],
+        tags: [],
+        impact: null,
+        nodes: [{ html: '<img>', target: [] }],
+      },
+    ])
+    expect(entry?.incomplete[0]).toMatchObject({
+      ruleId: 'color-contrast',
+      reasonDetail: '',
+      nodes: [],
+    })
+    expect(entry?.passes[0]).toMatchObject({ ruleId: 'html-has-lang', tags: [] })
+    expect(entry?.inapplicable).toEqual([])
+  })
+
+  it('treats a manifest that is not JSON as a miss and clears the directory', async () => {
+    const cwd = await workspace()
+    const first = await openCache(INPUTS, { cwd, today: TODAY })
+    first.put(page(), audit())
+    await first.flush()
+    await writeFile(path.join(cwd, DEFAULT_CACHE_DIR, 'manifest.json'), '{ not json', 'utf8')
+
+    const second = await openCache(INPUTS, { cwd, today: TODAY })
+
+    expect(second.get(page())).toBeUndefined()
+    expect(await readdir(path.join(cwd, DEFAULT_CACHE_DIR)).catch(() => [])).toEqual([])
+  })
+
+  it('treats a manifest from another cache schema as a miss', async () => {
+    const cwd = await workspace()
+    const first = await openCache(INPUTS, { cwd, today: TODAY })
+    first.put(page(), audit())
+    await first.flush()
+    const manifest = path.join(cwd, DEFAULT_CACHE_DIR, 'manifest.json')
+    const stored = JSON.parse(await readFile(manifest, 'utf8')) as Record<string, unknown>
+    await writeFile(manifest, JSON.stringify({ ...stored, schemaVersion: 99 }), 'utf8')
+
+    const second = await openCache(INPUTS, { cwd, today: TODAY })
+
+    expect(second.get(page())).toBeUndefined()
+  })
+
+  it('ignores files in the directory that are not entries', async () => {
+    const cwd = await workspace()
+    const first = await openCache(INPUTS, { cwd, today: TODAY })
+    first.put(page(), audit())
+    await first.flush()
+    const dir = path.join(cwd, DEFAULT_CACHE_DIR)
+    await writeFile(path.join(dir, 'notes.txt'), 'left here by somebody', 'utf8')
+    await writeFile(path.join(dir, 'stray.json'), JSON.stringify({ hello: 'world' }), 'utf8')
+
+    const second = await openCache(INPUTS, { cwd, today: TODAY })
+
+    expect(second.get(page())?.page).toBe('index.html')
+  })
 })
