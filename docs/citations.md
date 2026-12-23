@@ -230,7 +230,7 @@ the first to read in full before 1.0.
   media, RDI for all products.
 - **Result:** ACM and RDI are correct. The templates gave customer support as an example of
   a supervised service, which it is not on its own. **Corrected** to web shops and telecom
-  services, with AFM added for banking.
+  services, with AFM, ILT and the Commissariaat voor de Media added for theirs.
 
 ### Spain (ES)
 

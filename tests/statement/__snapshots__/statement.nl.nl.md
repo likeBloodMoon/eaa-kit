@@ -73,8 +73,10 @@ Wij streven ernaar snel te reageren.
 Bent u niet tevreden met onze reactie, dan kunt u een melding doen bij de toezichthouder.
 Het toezicht is over meerdere toezichthouders verdeeld: voor webwinkels en telecomdiensten
 is dat de Autoriteit Consument & Markt (ACM), voor bankdiensten de Autoriteit Financiële
-Markten (AFM), en voor producten zoals smartphones, e-readers en betaalautomaten de
-Rijksinspectie Digitale Infrastructuur (RDI).
+Markten (AFM), voor personenvervoer de Inspectie Leefomgeving en Transport (ILT), voor
+e-books en toegang tot audiovisuele media het Commissariaat voor de Media, en voor producten
+zoals smartphones, e-readers en betaalautomaten de Rijksinspectie Digitale Infrastructuur
+(RDI).
 
 Autoriteit Consument & Markt
 https://www.acm.nl
