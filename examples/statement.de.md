@@ -49,7 +49,7 @@ Sozialministeriumservice wenden. Das Sozialministeriumservice ist in Österreich
 die Marktüberwachung nach dem BaFG zuständige Stelle.
 
 Sozialministeriumservice
-https://www.sozialministeriumservice.at
+https://www.sozialministeriumservice.gv.at
 
 ---
 
