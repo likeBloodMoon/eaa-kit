@@ -177,10 +177,10 @@ is the French statement, and there is no French rendering of the Austrian one.
 | `AT` | `de`, `en` | Barrierefreiheitsgesetz (BaFG) | Sozialministeriumservice |
 | `DE` | `de`, `en` | Barrierefreiheitsstärkungsgesetz (BFSG) | Marktüberwachungsstelle der Länder (MLBF) |
 | `CH` | `de`, `en` | Behindertengleichstellungsgesetz (BehiG) — [not an EAA transposition](#switzerland-is-not-the-eu) | the courts; there is no supervisory body |
-| `ES` | `es`, `en` | [Ley 11/2023, de 8 de mayo](https://www.boe.es/buscar/act.php?id=BOE-A-2023-11022) | the competent market surveillance authority, usually your autonomous community's consumer body |
-| `FR` | `fr`, `en` | Ordonnance n° 2023-859 du 6 septembre 2023, and art. 47 of loi n° 2005-102 | the Défenseur des droits, and [Arcom](https://www.arcom.fr) |
+| `ES` | `es`, `en` | [Ley 11/2023, de 8 de mayo](https://www.boe.es/buscar/act.php?id=BOE-A-2023-11022) | the surveillance authority your autonomous community designates |
+| `FR` | `fr`, `en` | Code de la consommation, [art. L. 412-13](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047284913), and art. 47 of loi n° 2005-102 | the DGCCRF through [SignalConso](https://signal.conso.gouv.fr), the Défenseur des droits, and [Arcom](https://www.arcom.fr) for art. 47 |
 | `IT` | `it`, `en` | D.lgs. 27 maggio 2022, n. 82, amending the legge Stanca (l. 4/2004) | [AgID](https://www.agid.gov.it) |
-| `NL` | `nl`, `en` | Implementatiewet toegankelijkheidsvoorschriften producten en diensten | [ACM](https://www.acm.nl) for services, RDI for products |
+| `NL` | `nl`, `en` | Implementatiewet toegankelijkheidsvoorschriften producten en diensten | [ACM](https://www.acm.nl) for e-commerce and telecom, AFM for banking, RDI for products |
 | `BE` | `fr`, `nl`, `de`, `en` | Code de droit économique / Wetboek van economisch recht, as amended by the law of 5 November 2023 | [SPF Économie / FOD Economie](https://economie.fgov.be), Economic Inspection, and says supervision is split |
 | `IE` | `en` | European Union (Accessibility Requirements of Products and Services) Regulations 2023 (S.I. No. 636 of 2023) | [CCPC](https://www.ccpc.ie); ComReg and the Central Bank for their sectors |
 | `PL` | `pl`, `en` | Ustawa z dnia 26 kwietnia 2024 r. (Dz.U. 2024 poz. 731) | [Prezes Zarządu PFRON](https://www.pfron.org.pl), who passes e-commerce reports to the minister for digital affairs |
@@ -207,8 +207,11 @@ when it exists.
 regulators' own pages, government portals and law firms, and then checked against the
 official text of each law on 25 September 2026. That check corrected three of them
 (Czechia, Denmark and Portugal). [docs/citations.md](citations.md) records which official
-text and which version each claim was checked against. These templates still cite less than
-the older ones: no article numbers and no fine amounts. If you find something wrong,
+text and which version each claim was checked against. The other seven (Austria, France,
+Germany, Italy, the Netherlands, Spain and Switzerland) were checked on 23 December 2026,
+which corrected all but the Swiss one; the French one named the wrong law. **Regenerate any
+of those six made before 0.13.0.** The templates of the eight still cite less than the older
+ones: no article numbers and no fine amounts. If you find something wrong,
 [open an issue](https://github.com/likeBloodMoon/eaa-kit/issues).
 Finland has no Swedish rendering yet, although Swedish is an official language there: a
 Finnish statement in Swedish is a document of its own, and it waits for a source text.
@@ -227,9 +230,10 @@ says so rather than letting a generated file look like it discharges the obligat
   n° 2005-102: the declaration must follow the RGAA model, rest on an RGAA audit, and come
   with a multi-year accessibility plan. Arcom supervises this, with fines of up to €50,000
   per non-compliant service and €25,000 for the documentary failings.
-- **Italy.** Private providers of public-facing services with average turnover above
-  €500 million over the last three years file a *dichiarazione di accessibilità* on AgID's
-  own model, by 23 September each year.
+- **Italy.** Private providers with average turnover above €500 million over the last three
+  years file a *dichiarazione di accessibilità* on AgID's own model, by 23 September each
+  year, for services that d.lgs. 82/2022 does not cover. Since 28 June 2025 they no longer
+  file one for the services it does cover, such as e-commerce.
 - **Spain.** Public-sector websites and apps are governed by Real Decreto 1112/2018, whose
   accessibility statement has content of its own.
 
@@ -264,9 +268,10 @@ false about it.
   }
   ```
 
-One thing the template deliberately leaves out: today the revised BehiG binds public
-bodies, not private companies, and the Federal Council is still reviewing whether to
-extend it. Whether you are obliged to publish a statement at all is a question for you and
+One thing the template deliberately leaves out: today the BehiG forbids private providers
+to discriminate (Article 6) but does not require them to make a website accessible. A
+revision that would ask them for reasonable accommodation was before Parliament when this
+was checked in December 2026. Whether you are obliged to publish a statement at all is a question for you and
 your lawyer, and it is not something a generated document should assert on your behalf —
 so it says nothing about it, and neither does this README.
 

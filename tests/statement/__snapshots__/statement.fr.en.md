@@ -1,9 +1,9 @@
 # Accessibility Statement
 
 Musterbetrieb GmbH is committed to making the website Musterbetrieb accessible in
-accordance with Ordonnance n° 2023-859 of 6 September 2023, which transposes Directive (EU)
-2019/882 (the European Accessibility Act) into French law, and with Article 47 of Loi
-n° 2005-102 of 11 February 2005.
+accordance with Article L. 412-13 of the French Consumer Code (code de la consommation),
+which transposes Directive (EU) 2019/882 (the European Accessibility Act) into French law,
+and, where it applies, with Article 47 of Loi n° 2005-102 of 11 February 2005.
 
 This accessibility statement applies to https://example.at.
 
@@ -71,10 +71,12 @@ We aim to respond to your feedback promptly.
 
 If you are not satisfied with our response, you can:
 
+- report the failing to the DGCCRF, which checks these requirements for online shops among
+  others, on SignalConso: https://signal.conso.gouv.fr
 - write to the Défenseur des droits, or contact its delegate in your département:
   https://www.defenseurdesdroits.fr
-- report the failing to Arcom, which supervises the digital accessibility obligations of
-  Article 47 of Loi n° 2005-102: https://www.arcom.fr
+- where Article 47 of Loi n° 2005-102 applies, report the failing to Arcom, which
+  supervises the digital accessibility obligations of that article: https://www.arcom.fr
 
 If Article 47 applies to you — an online public service, or a company whose average
 turnover in France over the last three closed financial years exceeds €250 million — your

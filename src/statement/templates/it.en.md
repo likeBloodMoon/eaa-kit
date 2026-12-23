@@ -131,9 +131,10 @@ scope of Legislative Decree 82/2022.
 Agenzia per l'Italia digitale
 https://www.agid.gov.it
 
-Private providers of public-facing services whose average turnover over the last three
-years exceeds €500 million publish and update an accessibility declaration on AgID's own
-model, by 23 September each year. This document does not stand in for that declaration.
+Private providers whose average turnover over the last three years exceeds €500 million
+publish and update an accessibility declaration on AgID's own model, by 23 September each
+year, for public-facing services that Legislative Decree 82/2022 does not cover. This
+document does not stand in for that declaration.
 
 ---
 

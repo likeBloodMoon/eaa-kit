@@ -44,8 +44,8 @@ having to learn the tool first. These releases get there:
   0.13.0 unchanged.
 - **0.13.0 — your language.** The HTML report in de, fr, nl, es and it, the citations
   recorded for all fifteen countries, and the native-speaker reviews started. *Done:* the
-  report's five languages, following `site.locale`. *Open:* the citations for the original
-  seven countries, and the reviews, which now include the report's texts.
+  report's five languages, following `site.locale`, and the citations for all fifteen
+  countries. *Open:* the reviews, which now include the report's texts.
 - **1.0.0 — the promise, kept.** A public `audit()` API, the contracts frozen under semver,
   and "everything works" shown by tests that run the tool the way its users do, on every
   platform, against real projects and hostile input. See
@@ -405,8 +405,8 @@ machine (4 cores, Node 22), so compare checkouts, not machines:
   names Digitaliseringsmyndigheten (förordning 2026:1769, 21 §). A test with a fixed clock
   covers both sides. After that, it does not matter which side of New Year 1.0 lands on.
 - **All fifteen countries in `docs/citations.md`.** The original seven (AT, CH, DE, ES, FR,
-  IT, NL) have never had their check recorded there. They get the same treatment, and all
-  fifteen are re-checked within 30 days of the tag.
+  IT, NL) were checked on 23 December 2026, *done for 0.13.0*. All fifteen are re-checked
+  within 30 days of the tag.
 - **Native-speaker review** of the Czech, Danish, Finnish, Swedish, Polish and Portuguese
   texts. This needs people, not the tool, so it is marked as a decision below.
 

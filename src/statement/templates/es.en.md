@@ -125,8 +125,8 @@ We aim to respond to your feedback promptly.
 ## Enforcement procedure
 
 If you are not satisfied with our response, you can complain to the competent market
-surveillance authority. Ley 11/2023 divides that surveillance between the national
-administration and the autonomous communities, so for a digital service the usual route is
+surveillance authority. Under Ley 11/2023, the autonomous communities and the cities of
+Ceuta and Melilla designate those authorities. If you do not know which one is yours, ask
 the consumer authority of your autonomous community.
 
 Public-sector websites and mobile applications are additionally governed by Real Decreto

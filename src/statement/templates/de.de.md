@@ -135,7 +135,7 @@ Marktüberwachungsstelle.
 
 Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und
 Dienstleistungen (MLBF)
-https://www.marktueberwachung-barrierefreiheit.de
+https://www.mlbf-barrierefrei.de
 
 ---
 

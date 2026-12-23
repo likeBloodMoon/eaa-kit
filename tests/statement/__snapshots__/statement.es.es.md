@@ -70,9 +70,9 @@ Procuramos responder a su comunicación con prontitud.
 ## Procedimiento de aplicación
 
 Si nuestra respuesta no le resulta satisfactoria, puede presentar una reclamación ante la
-autoridad de vigilancia del mercado competente. La Ley 11/2023 reparte esa vigilancia entre
-las administraciones competentes del Estado y de las comunidades autónomas, por lo que la
-vía habitual para un servicio digital es el organismo de consumo de su comunidad autónoma.
+autoridad de vigilancia competente. Según la Ley 11/2023, son las comunidades autónomas y
+las ciudades de Ceuta y Melilla las que designan esas autoridades. Si no sabe cuál es la
+suya, pregunte al organismo de consumo de su comunidad autónoma.
 
 Los sitios web y las aplicaciones móviles del sector público se rigen además por el Real
 Decreto 1112/2018, que exige una declaración de accesibilidad de contenido propio. Este

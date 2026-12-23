@@ -76,10 +76,11 @@ nell'ambito del d.lgs. 82/2022.
 Agenzia per l'Italia digitale
 https://www.agid.gov.it
 
-I soggetti privati che offrono servizi al pubblico con un fatturato medio, negli ultimi tre
-anni di attività, superiore a 500 milioni di euro pubblicano e aggiornano ogni anno, entro
-il 23 settembre, una dichiarazione di accessibilità secondo il modello AgID. Questo
-documento non sostituisce quella dichiarazione.
+I soggetti privati con un fatturato medio, negli ultimi tre anni di attività, superiore a
+500 milioni di euro, per i servizi al pubblico che non rientrano nel d.lgs. 82/2022,
+pubblicano e aggiornano ogni anno, entro il 23 settembre, una dichiarazione di
+accessibilità secondo il modello AgID. Questo documento non sostituisce quella
+dichiarazione.
 
 ---
 

@@ -70,10 +70,10 @@ We aim to respond to your feedback promptly.
 ## Enforcement procedure
 
 If you are not satisfied with our response, you can report the matter to the supervisor.
-Supervision is split between several authorities: for services such as web shops and
-customer support it is the Autoriteit Consument & Markt (ACM), and for products such as
-smartphones, e-readers and payment terminals the Rijksinspectie Digitale Infrastructuur
-(RDI).
+Supervision is split between several authorities: for web shops and telecom services it is
+the Autoriteit Consument & Markt (ACM), for banking services the Autoriteit Financiële
+Markten (AFM), and for products such as smartphones, e-readers and payment terminals the
+Rijksinspectie Digitale Infrastructuur (RDI).
 
 Autoriteit Consument & Markt
 https://www.acm.nl

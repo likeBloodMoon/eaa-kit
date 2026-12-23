@@ -100,8 +100,7 @@ export const COUNTRY_INFO: Record<Country, CountryInfo> = {
     languages: ['es', 'en'],
     siteLocale: 'es-ES',
     statute: 'Ley 11/2023, de 8 de mayo',
-    authority:
-      "the competent market surveillance authority, usually the autonomous community's consumer body",
+    authority: 'the surveillance authority designated by the autonomous community',
   },
   FI: {
     name: 'Finland',
@@ -114,8 +113,8 @@ export const COUNTRY_INFO: Record<Country, CountryInfo> = {
     name: 'France',
     languages: ['fr', 'en'],
     siteLocale: 'fr-FR',
-    statute: 'Ordonnance n° 2023-859, and art. 47 of loi n° 2005-102',
-    authority: 'Défenseur des droits, and Arcom',
+    statute: 'Code de la consommation, art. L. 412-13, and art. 47 of loi n° 2005-102',
+    authority: 'DGCCRF, Défenseur des droits, and Arcom for art. 47',
   },
   IE: {
     name: 'Ireland',
@@ -136,7 +135,7 @@ export const COUNTRY_INFO: Record<Country, CountryInfo> = {
     languages: ['nl', 'en'],
     siteLocale: 'nl-NL',
     statute: 'Implementatiewet toegankelijkheidsvoorschriften producten en diensten',
-    authority: 'ACM for services, RDI for products',
+    authority: 'ACM for e-commerce, RDI for products; supervision is split',
   },
   PL: {
     name: 'Poland',

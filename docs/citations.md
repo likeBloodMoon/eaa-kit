@@ -1,9 +1,10 @@
 # Where the statement's citations come from
 
 Every statement template names a statute and says who a reader can complain to. This page
-records, for the countries added in 0.8.0 and 0.9.0, which official text each of those
-claims was checked against, which version of it, and on what date. Those eight countries
-were written from secondary sources (regulators' pages, government portals, law firms),
+records which official text each of those claims was checked against, which version of it,
+and on what date.
+
+The eight countries added in 0.8.0 and 0.9.0 come first. They were written from secondary sources (regulators' pages, government portals, law firms),
 because the official gazettes could not be reached when the templates were written. They
 carried an `unverified` marker until this check was done.
 
@@ -14,6 +15,9 @@ template was corrected in the same change, and the entry says so.
 The check covers what the templates say: the statute's title and number, the date its
 obligations apply from, and which authority supervises e-commerce services. It does not
 make a generated statement legal advice.
+
+The seven countries eaa-kit started with (AT, CH, DE, ES, FR, IT, NL) follow in
+[their own part](#the-original-seven), checked on **23 December 2026**.
 
 ## Belgium (BE)
 
@@ -145,3 +149,112 @@ make a generated statement legal advice.
   transitional provision repeals the instructions for both Post- och telestyrelsen
   (2007:951) and Myndigheten för digital förvaltning (2018:1486). No web address for the
   new agency had been published, so the post-switch templates name it without a link.
+
+## The original seven
+
+Checked on **23 December 2026**. Some official sites do not let a program read the whole
+page. Where only extracts of the official text could be read, the entry says so; those are
+the first to read in full before 1.0.
+
+### Austria (AT)
+
+- **Statute:** Barrierefreiheitsgesetz (BaFG), BGBl. I Nr. 76/2023, consolidated version of
+  23 December 2026.
+  [RIS](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012316).
+- **Applies from:** § 37, in force on 28 June 2025.
+- **Supervision:** § 21: the Bundesamt für Soziales und Behindertenwesen
+  (Sozialministeriumservice). § 35 lets consumers notify it of possible violations and gives
+  it eight weeks to answer.
+- **Result:** correct as written. **Corrected:** the web address, which is now
+  sozialministeriumservice.gv.at.
+
+### France (FR)
+
+- **Statute:** art. L. 412-13 of the Code de la consommation, created by art. 16 of loi
+  n° 2023-171 du 9 mars 2023.
+  [Légifrance](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047284913).
+  Décret n° 2023-931 du 9 octobre 2023 is taken under it, and its notice says its purpose is
+  to transpose Directive (EU) 2019/882.
+  [Légifrance](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048178349). Read in
+  extracts.
+- **Ordonnance n° 2023-859** du 6 septembre 2023 amends art. 47 of loi n° 2005-102 and adds
+  art. 47-1, which gives Arcom its powers over that article.
+  [Légifrance](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048049674).
+- **Supervision:** art. L. 511-25-1 of the Code de la consommation: the DGCCRF, and besides
+  it Arcep for electronic communications, Arcom for access to audiovisual media and the
+  banking supervisors for banking services. The DGCCRF takes reports from consumers through
+  [SignalConso](https://www.economie.gouv.fr/dgccrf/actualites-dgccrf/signalez-facilement-un-manquement-aux-obligations-daccessibilite-aux-personnes-en-situation-de-handicap-dans-signalconso).
+- **Result: that was wrong.** The templates said the ordonnance transposes the Directive,
+  and did not name the DGCCRF at all. **Corrected** to cite art. L. 412-13, to name the
+  DGCCRF and SignalConso first, and to mention art. 47 and Arcom only where that article
+  applies. The €250 million threshold for art. 47 is correct.
+
+### Germany (DE)
+
+- **Statute:** Barrierefreiheitsstärkungsgesetz vom 16. Juli 2021, last amended by art. 32 of
+  the law of 6 May 2024 (BGBl. 2024 I Nr. 149).
+  [Gesetze im Internet](https://www.gesetze-im-internet.de/bfsg/BJNR297010021.html).
+- **Applies from:** § 1: services provided to consumers after 28 June 2025.
+- **Supervision:** § 2 Nr. 22 leaves it to the Länder. They set up the
+  Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und
+  Dienstleistungen (MLBF) by treaty, responsible since
+  [26 September 2025](https://gewerbeaufsicht.bayern.de/marktueberwachung/bfsg.htm). § 32
+  lets a consumer apply to it for proceedings.
+- **Result:** the law and the authority are correct. **Corrected:** the web address, which
+  Sachsen-Anhalt, where the MLBF sits, gives as mlbf-barrierefrei.de.
+
+### Italy (IT)
+
+- **Statute:** Decreto legislativo 27 maggio 2022, n. 82, Gazzetta Ufficiale n. 152 of
+  1 July 2022. [Gazzetta Ufficiale](https://www.gazzettaufficiale.it/eli/gu/2022/07/01/152/sg/pdf).
+  Art. 25(4) replaces art. 4(2-bis) of legge 4/2004, so "amends" is right.
+- **Applies from:** art. 25(1), 28 June 2025.
+- **Supervision:** art. 21: AgID supervises services and examines users' complaints.
+- **Declaration on AgID's model:** art. 25(3) releases providers of the services the decree
+  covers from arts. 3-bis(3), 3-ter, 3-quater and 3-quinquies of legge 4/2004 from 28 June
+  2025. AgID [says the same](https://www.agid.gov.it/it/notizie/dichiarazione-di-accessibilita-pubblicazione-o-aggiornamento-entro-il-23-settembre)
+  of private providers above €500 million.
+- **Result:** the templates said every private provider above €500 million still files that
+  declaration each year. **That was out of date. Corrected** to say so only for services the
+  decree does not cover.
+
+### Netherlands (NL)
+
+- **Statute:** Implementatiewet toegankelijkheidsvoorschriften producten en diensten,
+  [Stb. 2024, 87](https://zoek.officielebekendmakingen.nl/stb-2024-87.html).
+- **Applies from:** 28 June 2025, by the decree of 9 November 2024
+  ([Stb. 2024, 341](https://zoek.officielebekendmakingen.nl/stb-2024-341.html)).
+- **Supervision:** the [explanatory memorandum](https://zoek.officielebekendmakingen.nl/kst-36380-3.html),
+  § 3.1: ACM for e-commerce and telecommunications, AFM for consumer banking, ILT for
+  passenger transport, the Commissariaat voor de Media for e-books and access to audiovisual
+  media, RDI for all products.
+- **Result:** ACM and RDI are correct. The templates gave customer support as an example of
+  a supervised service, which it is not on its own. **Corrected** to web shops and telecom
+  services, with AFM added for banking.
+
+### Spain (ES)
+
+- **Statute:** Ley 11/2023, de 8 de mayo, título I.
+  [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2023-11022). Read in extracts: the
+  preamble, which gives 28 June 2025, and part of arts. 24 and 27.
+- **Supervision:** art. 27: the autonomous communities and the cities of Ceuta and Melilla
+  determine their surveillance authorities.
+  [Real Decreto 143/2026](https://www.boe.es/buscar/pdf/2026/BOE-A-2026-4520-consolidado.pdf)
+  sets up the state's technical unit, which advises and coordinates them.
+- **Result:** the templates said the law divides surveillance between the state and the
+  autonomous communities, and gave the consumer authority as the usual route, which the law
+  does not say. **Corrected** to say who designates the authorities. Asking the consumer
+  authority is now given as advice for a reader who does not know which one is theirs.
+
+### Switzerland (CH)
+
+- **Statute:** Behindertengleichstellungsgesetz (BehiG), SR 151.3, version of 1 July 2020.
+  [Fedlex](https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2003/667/20200701/de/pdf-a/fedlex-data-admin-ch-eli-cc-2003-667-20200701-de-pdf-a.pdf).
+  Read in extracts, and whether a later version exists was not checked.
+- **Remedies:** art. 6 forbids private providers of public services to discriminate; under
+  art. 8(3) the person concerned can ask a court for compensation; under art. 9(3)(a)
+  disability organisations of national importance can have the discrimination established.
+- **Under way:** the National Council took most of the BehiG revision into the
+  counter-proposal to the Inclusion Initiative in autumn 2026, and the Council of States'
+  committee [has begun on it](https://www.parlament.ch/press-releases/Pages/mm-sgk-s-2026-10-21.aspx?lang=1031).
+- **Result:** correct as written.

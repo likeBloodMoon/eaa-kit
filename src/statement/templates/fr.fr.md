@@ -1,9 +1,9 @@
 # Déclaration d'accessibilité
 
 {{ provider.legalName }} s'engage à rendre le site {{ site.name }} accessible, conformément
-à l'ordonnance n° 2023-859 du 6 septembre 2023, qui transpose en droit français la
-directive (UE) 2019/882 (European Accessibility Act), et à l'article 47 de la loi
-n° 2005-102 du 11 février 2005.
+à l'article L. 412-13 du code de la consommation, qui transpose en droit français la
+directive (UE) 2019/882 (European Accessibility Act), et, lorsqu'il s'applique, à
+l'article 47 de la loi n° 2005-102 du 11 février 2005.
 
 Cette déclaration d'accessibilité s'applique à {{ site.url }}.
 
@@ -129,10 +129,12 @@ Nous nous efforçons de répondre à votre message dans les meilleurs délais.
 
 Si votre demande reste sans réponse satisfaisante, vous pouvez :
 
+- signaler le manquement à la DGCCRF, qui contrôle ces exigences notamment pour le commerce
+  en ligne, sur SignalConso : https://signal.conso.gouv.fr
 - écrire au Défenseur des droits, ou contacter le délégué du Défenseur des droits de votre
   département : https://www.defenseurdesdroits.fr
-- signaler le manquement à l'Arcom, qui contrôle les obligations d'accessibilité numérique
-  de l'article 47 de la loi n° 2005-102 : https://www.arcom.fr
+- si l'article 47 de la loi n° 2005-102 s'applique, signaler le manquement à l'Arcom, qui
+  contrôle les obligations d'accessibilité numérique de cet article : https://www.arcom.fr
 
 Si vous relevez de cet article 47 — service public en ligne, ou entreprise dont le chiffre
 d'affaires moyen réalisé en France sur les trois derniers exercices clos dépasse

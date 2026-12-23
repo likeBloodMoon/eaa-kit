@@ -127,7 +127,7 @@ If you are not satisfied with our response, you can contact the Sozialministeriu
 the authority responsible for market surveillance under the BaFG in Austria.
 
 Sozialministeriumservice
-https://www.sozialministeriumservice.at
+https://www.sozialministeriumservice.gv.at
 
 ---
 

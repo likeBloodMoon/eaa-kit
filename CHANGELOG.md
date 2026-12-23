@@ -25,6 +25,17 @@ consumers must ignore what they do not recognise.
 
 ### Fixed
 
+- **The French statement named the wrong law.** It said Ordonnance n° 2023-859 transposes
+  the European Accessibility Act. Article L. 412-13 of the Code de la consommation does. It
+  also left out the DGCCRF, which takes reports about online shops through SignalConso.
+  Regenerate a French statement made with an earlier version.
+- **The Italian statement was out of date**: since 28 June 2025, private providers above
+  €500 million no longer file AgID's yearly declaration for services d.lgs. 82/2022 covers.
+- **The German and Austrian statements** give the current web addresses of the MLBF and the
+  Sozialministeriumservice.
+- **The Spanish and Dutch statements** describe who supervises what as the law does.
+  All seven original countries were checked for this; [the citations](docs/citations.md) now
+  cover all fifteen.
 - **`doctor` no longer says it twice.** A project with nothing to audit was reported as
   "nothing to audit: an audit would do nothing: …". It now reads "nothing to audit: …", or
   "nothing to audit yet: build the site with … first" when a build would fix it.
