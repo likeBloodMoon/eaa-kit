@@ -1,4 +1,5 @@
 import { IMPACT_LEVELS } from '../audit/impact.ts'
+import { REPORT_LANGUAGES } from '../audit/report/messages/index.ts'
 import type { NextStep } from '../next.ts'
 import * as s from '../schema.ts'
 
@@ -155,6 +156,8 @@ const auditSchema = s.object({
   /** Lowest impact that exits 1. */
   failOn: s.optional(s.enumeration(IMPACT_LEVELS)),
   format: s.optional(s.enumeration(AUDIT_FORMATS)),
+  /** The HTML report's language. The site's own, where it is one of these, without it. */
+  reportLang: s.optional(s.enumeration(REPORT_LANGUAGES)),
   /** Write the report here instead of stdout. */
   output: s.optional(s.string({ min: 1 })),
   /** Audit in real Chromium. Needs the playwright peer. */

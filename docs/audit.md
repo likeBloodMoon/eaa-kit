@@ -419,6 +419,7 @@ the schema is required by `statement`, which is the command that publishes a doc
 | `include`, `exclude`, `baseUrl`, `url`, `sitemap`, `redirects`, `maxPages`, `maxDepth` | the flags of those names |
 | `allowRemote`, `ignoreRobots` | `--allow-remote`, `--ignore-robots` |
 | `failOn`, `format`, `output`, `baseline` | `--fail-on`, `--format`, `--output`, `--baseline` |
+| `reportLang` | `--report-lang` |
 | `browser`, `fast`, `concurrency` | the engine flags |
 | `perPage`, `manual`, `coverage` | the console report's three extra sections |
 | `review`, `reviewMaxAge` | `--review`, `--review-max-age` |

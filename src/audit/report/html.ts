@@ -1,23 +1,19 @@
 import axe from 'axe-core'
-import { collapse, count, escapeAttribute, escapeText, standardsReference } from '../../text.ts'
+import { collapse, escapeAttribute, escapeText, standardsReference } from '../../text.ts'
 import { TOOL_VERSION } from '../../version.ts'
-import {
-  discoveryLabel,
-  missedParts,
-  type RunCompleteness,
-  redirectPart,
-  reusedPart,
-} from '../completeness.ts'
+import type { RunCompleteness } from '../completeness.ts'
 import { type ComponentLocation, componentPath } from '../component.ts'
-import { buildCoverage, type CriterionCoverage, reviewSummary } from '../coverage.ts'
+import { buildCoverage, type CriterionCoverage } from '../coverage.ts'
 import { byImpactThenRule, type ImpactLevel, impactLabel } from '../impact.ts'
-import { blindRules, coverageParts, groupIssues, isShared, issueTotals } from '../issues.ts'
+import { blindRules, groupIssues, isShared, issueTotals } from '../issues.ts'
 import { manualCheckFor, understandingUrl } from '../manual.ts'
 import { remediationFor } from '../remediation.ts'
 import { runEngine } from '../result.ts'
-import { type ReviewOptions, reviewSentence } from '../review.ts'
+import type { ReviewOptions } from '../review.ts'
 import type { Finding, IncompleteFinding, PageAudit } from '../runners/jsdom.ts'
 import { buildSummary, type JsonSummary } from './json.ts'
+import en from './messages/en.ts'
+import type { ReportMessages } from './messages/index.ts'
 
 /**
  * A standalone HTML audit report.
@@ -27,6 +23,11 @@ import { buildSummary, type JsonSummary } from './json.ts'
  * the client whose site it is, or the colleague who has to fix it — so it is a
  * single file that can be attached to an email and opened, with no server, no
  * assets and no scripts.
+ *
+ * It is also the one report written in the site's own language, from the
+ * catalogues in `messages/`. What this project did not write (a rule axe-core
+ * has no translation for, a server's error) stays in English and is marked so,
+ * because a screen reader reads the page in the language it claims to be in.
  *
  * It says exactly what the console report says, in the same order and with the
  * same refusals: the four result categories stay apart, rules this engine could
@@ -80,21 +81,30 @@ export interface HtmlReportOptions {
    * past their expiry date.
    */
   baseline?: { stale: number; expired: number }
+  /** The language to write in; English without one. See `loadMessages`. */
+  messages?: ReportMessages
   /** Injectable so tests and snapshots are not time-dependent. */
   now?: Date
 }
 
-export function buildHtmlReport(audits: readonly PageAudit[], options: HtmlReportOptions): string {
+/** The options with the language settled, as every section below takes them. */
+type Context = Omit<HtmlReportOptions, 'messages'> & { t: ReportMessages }
+
+export function buildHtmlReport(
+  audits: readonly PageAudit[],
+  { messages: t = en, ...given }: HtmlReportOptions,
+): string {
+  const options: Context = { ...given, t }
   const engine = runEngine(audits)
   // Counted once and handed to both the banner and the summary. Two parts of
   // one document disagreeing about how many violations there were is the kind
   // of bug nobody notices until a client does.
   const totals = buildSummary(audits, options.failOn)
   const generatedAt = (options.now ?? new Date()).toISOString()
-  const title = `Accessibility audit · ${options.directory}`
+  const title = `${t.title} · ${options.directory}`
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${t.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -106,18 +116,18 @@ ${STYLES}
 </head>
 <body>
 <main>
-<h1>Accessibility audit</h1>
+<h1>${escapeText(t.title)}</h1>
 ${verdict(totals, options)}
 ${sinceBaseline(totals, options)}
-${scoreboard(audits)}
+${scoreboard(audits, t)}
 ${issues(audits, options)}
 ${runDetails(audits, engine, generatedAt, options)}
 ${notMeasured(options)}
 ${summary(totals, options)}
-${pages(audits)}
-${notEvaluated(audits)}
+${pages(audits, t)}
+${notEvaluated(audits, t)}
 ${coverageSection(audits, options)}
-${footer()}
+${footer(t)}
 </main>
 </body>
 </html>
@@ -132,30 +142,20 @@ ${footer()}
  * which would be an embarrassing thing for this document in particular to get
  * wrong.
  */
-function verdict(totals: JsonSummary, options: HtmlReportOptions): string {
+function verdict(totals: JsonSummary, options: Context): string {
+  const { t } = options
+  const level = escapeText(t.impacts[options.failOn])
   const unaudited = totals.pagesNotAudited
 
   if (unaudited > 0) {
-    return banner(
-      'broken',
-      'Could not finish',
-      `${count(unaudited, 'page')} could not be audited, so this run reached no verdict.`,
-    )
+    return banner('broken', t.verdict.unfinished, t.verdict.unfinishedDetail(unaudited))
   }
   if (totals.failing > 0) {
-    return banner(
-      'fail',
-      'Violations found',
-      `${count(totals.failing, 'violation')} at or above ${escapeText(options.failOn)}.`,
-    )
+    return banner('fail', t.verdict.fail, t.verdict.failDetail(totals.failing, level))
   }
   const below = totals.violations - totals.failing
   if (below > 0) {
-    return banner(
-      'pass',
-      'No violations at the threshold',
-      `${count(below, 'violation')} below ${escapeText(options.failOn)}, which do not fail the run.`,
-    )
+    return banner('pass', t.verdict.below, t.verdict.belowDetail(below, level))
   }
 
   // A clean result over part of a site is not the clean result it looks like,
@@ -166,12 +166,27 @@ function verdict(totals: JsonSummary, options: HtmlReportOptions): string {
   if (completeness && !completeness.complete) {
     return banner(
       'partial',
-      'No violations found, but the whole site was not measured',
-      `${escapeText(missedParts(completeness).join(', '))}. This report describes ${count(completeness.audited, 'page')}, not the site.`,
+      t.verdict.partial,
+      t.verdict.partialDetail(missed(completeness, t).join(', '), completeness.audited),
     )
   }
 
-  return banner('pass', 'No violations found', 'Automated testing found nothing to report.')
+  return banner('pass', t.verdict.pass, t.verdict.passDetail)
+}
+
+/** What the run left out, in the order the console report names it. */
+function missed(completeness: RunCompleteness, t: ReportMessages): string[] {
+  const parts: string[] = []
+  const { unreachable, errored, truncated } = completeness
+  if (unreachable.length > 0) parts.push(t.missed.unreachable(unreachable.length))
+  if (errored > 0) parts.push(t.missed.errored(errored))
+  if (truncated) parts.push(t.missed.truncated)
+  return parts
+}
+
+/** Text this project did not write and has no translation of, marked as English. */
+function english(html: string, t: ReportMessages): string {
+  return t.lang === 'en' ? html : `<span lang="en">${html}</span>`
 }
 
 /**
@@ -183,20 +198,18 @@ function verdict(totals: JsonSummary, options: HtmlReportOptions): string {
  * speak for, and inventing one from an earlier run nobody pointed at would be
  * a comparison the reader never asked for.
  */
-function sinceBaseline(totals: JsonSummary, options: HtmlReportOptions): string {
+function sinceBaseline(totals: JsonSummary, options: Context): string {
   const baseline = options.baseline
   if (baseline === undefined) return ''
+  const { t } = options
   const items = [
-    `<li><strong>${totals.failing}</strong> new ${totals.failing === 1 ? 'violation' : 'violations'} at or above ${escapeText(options.failOn)}, which the baseline does not list</li>`,
-    `<li><strong>${totals.accepted}</strong> ${totals.accepted === 1 ? 'element' : 'elements'} the baseline still accepts</li>`,
-    `<li><strong>${baseline.stale}</strong> baseline ${baseline.stale === 1 ? 'entry' : 'entries'} no longer found: fixed, or the element is gone</li>`,
+    t.baseline.added(totals.failing, escapeText(t.impacts[options.failOn])),
+    t.baseline.accepted(totals.accepted),
+    t.baseline.stale(baseline.stale),
   ]
-  if (baseline.expired > 0) {
-    items.push(
-      `<li><strong>${baseline.expired}</strong> baseline ${baseline.expired === 1 ? 'entry has' : 'entries have'} expired and no longer ${baseline.expired === 1 ? 'suppresses' : 'suppress'} anything</li>`,
-    )
-  }
-  return `<h2>Since the baseline</h2>\n<ul class="counts since">\n  ${items.join('\n  ')}\n</ul>`
+  if (baseline.expired > 0) items.push(t.baseline.expired(baseline.expired))
+  const list = items.map((item) => `<li>${item}</li>`).join('\n  ')
+  return `<h2>${escapeText(t.baseline.heading)}</h2>\n<ul class="counts since">\n  ${list}\n</ul>`
 }
 
 function banner(kind: string, heading: string, detail: string): string {
@@ -207,34 +220,42 @@ function runDetails(
   audits: readonly PageAudit[],
   engine: string,
   generatedAt: string,
-  options: HtmlReportOptions,
+  options: Context,
 ): string {
+  const { t } = options
   // The engine label has to follow the engine: calling a Chromium run
   // "browserless" is the kind of detail a reader will notice and stop trusting.
   const rows: Array<[string, string]> = [
-    ['Directory', options.directory],
-    ['Pages', String(audits.length)],
-    ['Engine', engine === 'browser' ? 'Chromium' : 'jsdom (browserless)'],
-    ['Threshold', `${options.failOn} and above fails the run`],
-    ['Generated', generatedAt],
+    [t.run.directory, options.directory],
+    [t.run.pages, String(audits.length)],
+    [t.run.engine, engine === 'browser' ? 'Chromium' : t.run.browserless],
+    [t.run.threshold, t.run.thresholdValue(t.impacts[options.failOn])],
+    [t.run.generated, generatedAt],
     ['eaa-kit', `${TOOL_VERSION} · axe-core ${axe.version}`],
   ]
-  if (options.baseUrl) rows.splice(1, 0, ['Base URL', options.baseUrl])
+  if (options.baseUrl) rows.splice(1, 0, [t.run.baseUrl, options.baseUrl])
   // How the pages were found belongs next to how many there were: "12 pages"
   // means something different when the site listed 200 in its sitemap.
   if (options.completeness) {
-    rows.splice(2, 0, ['Pages found via', discoveryLabel(options.completeness.discovery)])
+    rows.splice(2, 0, [t.run.foundVia, t.run.discovery[options.completeness.discovery]])
   }
   // In the run details rather than in "what this run did not measure": nothing
   // was missed, and a reader of this document — who was not at the terminal —
   // still has to be able to tell which pages were measured today.
-  const reused = options.completeness ? reusedPart(options.completeness) : undefined
-  if (reused !== undefined) rows.push(['Reused', reused])
+  const reused = options.completeness?.reused ?? 0
+  if (reused > 0) rows.push([t.run.reused, t.run.reusedValue(reused)])
   // Second, straight under what was audited: the address the reader typed is
   // not the site this document describes, and they will not find that out from
   // the list of pages.
-  const redirected = options.completeness ? redirectPart(options.completeness) : undefined
-  if (redirected !== undefined) rows.splice(1, 0, ['Redirected', redirected])
+  const redirect = options.completeness?.entryRedirect
+  if (redirect !== undefined) {
+    const { requested, auditedFrom, statuses, followedBecause } = redirect
+    const reason = t.run.redirectReasons[followedBecause]
+    rows.splice(1, 0, [
+      t.run.redirected,
+      t.run.redirectedValue(requested, auditedFrom, statuses.join(' → '), reason),
+    ])
+  }
 
   const body = rows
     .map(
@@ -242,7 +263,7 @@ function runDetails(
     )
     .join('\n')
 
-  return `<h2>The run</h2>\n<dl class="run">\n${body}\n</dl>`
+  return `<h2>${escapeText(t.run.heading)}</h2>\n<dl class="run">\n${body}\n</dl>`
 }
 
 /** Pages named individually before the rest are counted. */
@@ -256,28 +277,22 @@ const MAX_UNREACHABLE = 20
  * which of the three it was is only visible from the addresses. The reasons come
  * straight from the crawler, so a reader can tell a 404 from a timeout.
  */
-function notMeasured(options: HtmlReportOptions): string {
+function notMeasured(options: Context): string {
   const completeness = options.completeness
   if (completeness === undefined || completeness.complete) return ''
 
+  const { t } = options
   const parts: string[] = [
-    '<h2>What this run did not measure</h2>',
-    `<p>This report covers ${count(completeness.audited, 'page')}. It is not a description of
-  the whole site, and a clean result here does not extend to anything listed below.</p>`,
+    `<h2>${escapeText(t.notMeasured.heading)}</h2>`,
+    `<p>${t.notMeasured.intro(completeness.audited)}</p>`,
   ]
 
   if (completeness.truncated) {
-    parts.push(
-      `<p class="note">The run stopped at its page limit, so pages beyond ${count(completeness.collected, 'page')}
-  were never fetched. Raise <code>--max-pages</code> to go further.</p>`,
-    )
+    parts.push(`<p class="note">${t.notMeasured.truncated(completeness.collected)}</p>`)
   }
 
   if (completeness.errored > 0) {
-    parts.push(
-      `<p class="note">${count(completeness.errored, 'page')} could not be audited after being
-  fetched, and ${completeness.errored === 1 ? 'is' : 'are'} not counted anywhere in this report.</p>`,
-    )
+    parts.push(`<p class="note">${t.notMeasured.errored(completeness.errored)}</p>`)
   }
 
   if (completeness.unreachable.length > 0) {
@@ -285,15 +300,15 @@ function notMeasured(options: HtmlReportOptions): string {
       .slice(0, MAX_UNREACHABLE)
       .map(
         (item) =>
-          `  <li><code>${escapeText(item.location)}</code> — ${escapeText(item.reason)}</li>`,
+          `  <li><code>${escapeText(item.location)}</code> — ${english(escapeText(item.reason), t)}</li>`,
       )
       .join('\n')
     const rest = completeness.unreachable.length - MAX_UNREACHABLE
     parts.push(
-      `<p>${count(completeness.unreachable.length, 'page')} could not be reached:</p>`,
+      `<p>${t.notMeasured.unreachable(completeness.unreachable.length)}</p>`,
       `<ul class="unreachable">\n${shown}\n</ul>`,
     )
-    if (rest > 0) parts.push(`<p class="note">…and ${count(rest, 'more page')}.</p>`)
+    if (rest > 0) parts.push(`<p class="note">${t.notMeasured.more(rest)}</p>`)
   }
 
   return parts.join('\n')
@@ -306,42 +321,40 @@ function notMeasured(options: HtmlReportOptions): string {
  * the kind of bug nobody notices until a client does, so there is one place
  * that counts.
  */
-function summary(totals: JsonSummary, options: HtmlReportOptions): string {
+function summary(totals: JsonSummary, options: Context): string {
+  const { t } = options
   const impacts = IMPACT_ORDER.filter((impact) => totals.byImpact[impact] > 0)
     .map(
       (impact) =>
-        `  <li><span class="badge ${escapeAttribute(impact)}">${escapeText(impact)}</span> ${totals.byImpact[impact]}</li>`,
+        `  <li><span class="badge ${escapeAttribute(impact)}">${escapeText(t.impacts[impact])}</span> ${totals.byImpact[impact]}</li>`,
     )
     .join('\n')
 
-  return `<h2>Summary</h2>
+  return `<h2>${escapeText(t.summary.heading)}</h2>
 <ul class="counts">
-  <li><strong>${count(totals.violations, 'violation')}</strong> on ${totals.pagesWithViolations} of ${count(totals.pages, 'page')}, across ${count(totals.violatingElements, 'element')}</li>
-  <li><strong>${totals.failing}</strong> at or above ${escapeText(options.failOn)}</li>
-  <li><strong>${totals.needsReview}</strong> ${totals.needsReview === 1 ? 'rule needs' : 'rules need'} manual review</li>
-  <li><strong>${totals.notEvaluated}</strong> ${totals.notEvaluated === 1 ? 'rule was' : 'rules were'} not evaluated by this engine</li>
-${totals.accepted > 0 ? `  <li><strong>${totals.accepted}</strong> ${totals.accepted === 1 ? 'element is' : 'elements are'} accepted by the baseline, and not counted above</li>` : ''}
+  <li>${t.summary.violations(totals.violations, totals.pagesWithViolations, totals.pages, totals.violatingElements)}</li>
+  <li>${t.summary.failing(totals.failing, escapeText(t.impacts[options.failOn]))}</li>
+  <li>${t.summary.needsReview(totals.needsReview)}</li>
+  <li>${t.summary.notEvaluated(totals.notEvaluated)}</li>
+${totals.accepted > 0 ? `  <li>${t.summary.accepted(totals.accepted)}</li>` : ''}
 </ul>
 ${impacts ? `<ul class="impacts">\n${impacts}\n</ul>` : ''}
 <p class="note">
-  <strong>${totals.passes}</strong> rule results were checked and met, and <strong>${totals.inapplicable}</strong>
-  found nothing on the page to check. Those two are counted separately and never added
-  together: a rule with nothing to check is not a rule that passed, and a page with no
-  images proves nothing about image alternatives.
+  ${t.summary.passes(totals.passes, totals.inapplicable)}
 </p>`
 }
 
-function pages(audits: readonly PageAudit[]): string {
-  const sections = audits.map(pageSection).join('\n')
-  return `<h2>Pages</h2>\n${sections}`
+function pages(audits: readonly PageAudit[], t: ReportMessages): string {
+  const sections = audits.map((audit) => pageSection(audit, t)).join('\n')
+  return `<h2>${escapeText(t.pages.heading)}</h2>\n${sections}`
 }
 
-function pageSection(audit: PageAudit): string {
+function pageSection(audit: PageAudit, t: ReportMessages): string {
   const heading = `<h3 class="page">${escapeText(audit.relativePath)}</h3>`
 
   if (audit.error) {
     return `${heading}
-<p class="verdict broken"><strong>Not audited</strong> ${escapeText(audit.error)}</p>`
+<p class="verdict broken"><strong>${escapeText(t.pages.notAudited)}</strong> ${english(escapeText(audit.error), t)}</p>`
   }
 
   const parts: string[] = [heading]
@@ -351,11 +364,14 @@ function pageSection(audit: PageAudit): string {
     // accepted by a baseline. They are still there; they just do not fail.
     parts.push(
       (audit.accepted ?? []).length === 0
-        ? '<p class="clean">No violations.</p>'
-        : '<p class="coverage">No new violations.</p>',
+        ? `<p class="clean">${t.pages.clean}</p>`
+        : `<p class="coverage">${t.pages.cleanNew}</p>`,
     )
   } else {
-    const findings = [...audit.violations].sort(byImpactThenRule).map(violation).join('\n')
+    const findings = [...audit.violations]
+      .sort(byImpactThenRule)
+      .map((finding) => violation(finding, t))
+      .join('\n')
     parts.push(`<ol class="findings">\n${findings}\n</ol>`)
   }
 
@@ -364,10 +380,10 @@ function pageSection(audit: PageAudit): string {
     const items = review
       .map(
         (finding) =>
-          `  <li><code>${escapeText(finding.ruleId)}</code> needs manual review${standards(finding)}</li>`,
+          `  <li><code>${escapeText(finding.ruleId)}</code> ${t.pages.needsReview}${standards(finding)}</li>`,
       )
       .join('\n')
-    parts.push(`<p class="review-heading">A human has to decide these:</p>\n<ul>\n${items}\n</ul>`)
+    parts.push(`<p class="review-heading">${t.pages.review}</p>\n<ul>\n${items}\n</ul>`)
   }
 
   const accepted = audit.accepted ?? []
@@ -376,19 +392,25 @@ function pageSection(audit: PageAudit): string {
       .sort(byImpactThenRule)
       .map(
         (finding) =>
-          `  <li><code>${escapeText(finding.ruleId)}</code> — ${escapeText(finding.help)} (${count(finding.nodes.length, 'element')})</li>`,
+          `  <li><code>${escapeText(finding.ruleId)}</code> — ${help(finding, t)} (${t.pages.elements(finding.nodes.length)})</li>`,
       )
       .join('\n')
     parts.push(
-      `<p class="accepted-heading">Accepted by the baseline. Still violations, and not counted above:</p>\n<ul class="accepted">\n${items}\n</ul>`,
+      `<p class="accepted-heading">${t.pages.accepted}</p>\n<ul class="accepted">\n${items}\n</ul>`,
     )
   }
 
-  parts.push(coverage(audit))
+  parts.push(coverage(audit, t))
   return parts.join('\n')
 }
 
-function violation(finding: Finding): string {
+/** What the rule asks for, in the report's language where there is a wording for it. */
+function help(rule: { ruleId: string; help: string }, t: ReportMessages): string {
+  const translated = t.rules[rule.ruleId]?.help ?? t.axeHelp?.[rule.ruleId]
+  return translated === undefined ? english(escapeText(rule.help), t) : escapeText(translated)
+}
+
+function violation(finding: Finding, t: ReportMessages): string {
   const impact = impactLabel(finding.impact)
   const shown = finding.nodes.slice(0, MAX_NODES)
   const remaining = finding.nodes.length - shown.length
@@ -402,24 +424,31 @@ function violation(finding: Finding): string {
     )
     .join('\n')
 
-  const more =
-    remaining > 0 ? `\n    <li class="more">and ${count(remaining, 'more element')}</li>` : ''
+  const more = remaining > 0 ? `\n    <li class="more">${t.pages.more(remaining)}</li>` : ''
 
   return `  <li class="finding">
     <p class="rule">
-      <span class="badge ${escapeAttribute(impact)}">${escapeText(impact)}</span>
+      <span class="badge ${escapeAttribute(impact)}">${escapeText(t.impacts[impact])}</span>
       <code>${escapeText(finding.ruleId)}</code>
-      <a href="${escapeAttribute(finding.helpUrl)}">${escapeText(finding.help)}</a>
+      <a href="${escapeAttribute(finding.helpUrl)}">${help(finding, t)}</a>
     </p>
-    <p class="standards">${standardsText(finding) || 'No mapped success criterion'}</p>
+    <p class="standards">${standardsText(finding) || t.pages.noCriterion}</p>
     <ul class="nodes">
 ${nodes}${more}
     </ul>
   </li>`
 }
 
-function coverage(audit: PageAudit): string {
-  return `<p class="coverage">${escapeText(coverageParts(audit).join(' · '))}</p>`
+function coverage(audit: PageAudit, t: ReportMessages): string {
+  const blind = audit.incomplete.filter((finding) => finding.reason === 'engine-limitation').length
+  const review = audit.incomplete.length - blind
+  const parts = [
+    t.pages.passed(audit.passes.length),
+    t.pages.notApplicable(audit.inapplicable.length),
+  ]
+  if (review > 0) parts.push(t.pages.toReview(review))
+  if (blind > 0) parts.push(t.pages.notEvaluated(blind))
+  return `<p class="coverage">${escapeText(parts.join(' · '))}</p>`
 }
 
 /**
@@ -428,27 +457,32 @@ function coverage(audit: PageAudit): string {
  * They are never reported as passing, and leaving them out entirely would let
  * the reader take the rest of the document for full coverage.
  */
-function notEvaluated(audits: readonly PageAudit[]): string {
+function notEvaluated(audits: readonly PageAudit[], t: ReportMessages): string {
   const blind = blindRules(audits)
   if (blind.length === 0) return ''
 
   const items = blind
     .map(
       ({ ruleId, pages, finding }) => `  <li>
-    <code>${escapeText(ruleId)}</code> on ${count(pages, 'page')}${standards(finding)}
-    <span class="reason">${escapeText(finding.reasonDetail)}</span>
-${manualBlock(ruleId, finding)}
+    <code>${escapeText(ruleId)}</code> ${t.notEvaluated.onPages(pages)}${standards(finding)}
+    <span class="reason">${reason(ruleId, finding, t)}</span>
+${manualBlock(ruleId, finding, t)}
   </li>`,
     )
     .join('\n')
 
-  return `<h2>Not evaluated</h2>
-<p>This engine reached no verdict on these rules. They are never reported as passing.
-Each one below says what to check by hand, because automated testing finds a minority of
-accessibility barriers and this is where the rest of them are.</p>
+  return `<h2>${escapeText(t.notEvaluated.heading)}</h2>
+<p>${t.notEvaluated.intro}</p>
 <ul class="not-evaluated">
 ${items}
 </ul>`
+}
+
+function reason(ruleId: string, finding: IncompleteFinding, t: ReportMessages): string {
+  const translated = t.reasons[ruleId]
+  return translated === undefined
+    ? english(escapeText(finding.reasonDetail), t)
+    : escapeText(translated)
 }
 
 /**
@@ -460,7 +494,8 @@ ${items}
  * majority of WCAG, and a percentage would present a limit of automated testing
  * as a property of this site.
  */
-function coverageSection(audits: readonly PageAudit[], options: HtmlReportOptions): string {
+function coverageSection(audits: readonly PageAudit[], options: Context): string {
+  const { t } = options
   const coverage = buildCoverage(audits, undefined, options.review)
 
   const rows = coverage.criteria
@@ -468,37 +503,32 @@ function coverageSection(audits: readonly PageAudit[], options: HtmlReportOption
       const url = understandingUrl(criterion.number)
       const name = escapeText(`${criterion.number} ${criterion.title}`)
       const linked = url === undefined ? name : `<a href="${escapeAttribute(url)}">${name}</a>`
+      // WCAG's own names for its criteria, which are what people search for.
       return `  <tr class="${escapeAttribute(criterion.status)}">
-    <td>${linked}</td>
+    <td>${english(linked, t)}</td>
     <td>${escapeText(criterion.level)}</td>
-    <td>${statusText(criterion)}${reviewCell(criterion)}</td>
+    <td>${statusText(criterion, t)}${reviewCell(criterion, t)}</td>
   </tr>`
     })
     .join('\n')
 
-  return `<h2>Coverage of WCAG 2.2 AA</h2>
-<p>Of the ${coverage.total} success criteria at Levels A and AA,
-  <strong>${coverage.noAutomatedRule}</strong> cannot be checked by any automated engine and
-  need a person. This run reached a verdict on <strong>${coverage.evaluated}</strong>.</p>
+  return `<h2>${escapeText(t.coverage.heading)}</h2>
+<p>${t.coverage.intro(coverage.total, coverage.noAutomatedRule, coverage.evaluated)}</p>
 <ul class="counts">
-  <li><strong>${coverage.evaluated}</strong> evaluated here</li>
-  <li><strong>${coverage.notEvaluated}</strong> not evaluated by this engine${
-    coverage.browserWouldAnswer > 0
-      ? ` — a run with a real browser would answer ${coverage.browserWouldAnswer} of them`
-      : ''
+  <li>${t.coverage.evaluated(coverage.evaluated)}</li>
+  <li>${t.coverage.notEvaluated(coverage.notEvaluated)}${
+    coverage.browserWouldAnswer > 0 ? t.coverage.browserWould(coverage.browserWouldAnswer) : ''
   }</li>
-  <li><strong>${coverage.nothingToCheck}</strong> had rules that ran and found nothing on this site to check</li>
-  <li><strong>${coverage.noAutomatedRule}</strong> have no automated rule at all</li>
+  <li>${t.coverage.nothingToCheck(coverage.nothingToCheck)}</li>
+  <li>${t.coverage.noRule(coverage.noAutomatedRule)}</li>
 </ul>
 <p class="note">
-  These four are counted separately and never added together or divided into a score. Most
-  of WCAG cannot be automated, and a percentage here would present that limit of automated
-  testing as though it were a measurement of this site.
+  ${t.coverage.note}
 </p>
-${reviewParagraph(coverage)}
+${reviewParagraph(coverage, t)}
 <div class="scroll">
 <table class="coverage">
-<thead><tr><th>Success criterion</th><th>Level</th><th>This run</th></tr></thead>
+<thead><tr><th>${t.coverage.criterion}</th><th>${t.coverage.level}</th><th>${t.coverage.thisRun}</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
@@ -514,52 +544,49 @@ ${rows}
  * checked. This document is the one that leaves the building, so the difference
  * between the two has to survive being quoted.
  */
-function reviewParagraph(coverage: ReturnType<typeof buildCoverage>): string {
-  const summary = reviewSummary(coverage)
-  if (summary === undefined) return ''
+function reviewParagraph(coverage: ReturnType<typeof buildCoverage>, t: ReportMessages): string {
+  if (coverage.reviewed === 0 && coverage.reviewNotCounted === 0) return ''
 
-  return `<p class="note review">${escapeText(summary)} eaa-kit cannot check that anything
-  recorded in a review is true; it reports it as the claim it is.</p>`
+  const parts = [t.review.recorded(coverage.reviewed)]
+  if (coverage.reviewedNotMet > 0) parts.push(t.review.notMet(coverage.reviewedNotMet))
+  if (coverage.reviewNotCounted > 0) parts.push(t.review.notCounted(coverage.reviewNotCounted))
+  const recorded = `${parts.join('; ')}. ${t.review.claim}`
+  return `<p class="note review">${escapeText(recorded)} ${t.review.caveat}</p>`
 }
 
-function statusText(criterion: CriterionCoverage): string {
-  const browser = criterion.browserWouldAnswer ? ' <em>(a real browser would answer this)</em>' : ''
-  switch (criterion.status) {
-    case 'evaluated':
-      return `Evaluated${browser}`
-    case 'not-evaluated':
-      return `This engine could not evaluate it${browser}`
-    case 'nothing-to-check':
-      return 'Rules ran and found nothing on this site to check'
-    case 'no-automated-rule':
-      return 'No automated rule exists; a person must check it'
-  }
+function statusText(criterion: CriterionCoverage, t: ReportMessages): string {
+  const browser = criterion.browserWouldAnswer ? ` <em>${t.coverage.browserAnswers}</em>` : ''
+  return `${t.coverage.status[criterion.status]}${browser}`
 }
 
 /**
  * What a person recorded about this criterion, in the cell that says what the
- * run reached. The same sentence the console report prints, from the same
- * function, so two documents of one run cannot word it differently.
+ * run reached. In English it is word for word what the console report prints,
+ * which a test holds it to.
  */
-function reviewCell(criterion: CriterionCoverage): string {
+function reviewCell(criterion: CriterionCoverage, t: ReportMessages): string {
   const review = criterion.review
   if (review === undefined) return ''
 
-  return `<br><span class="reviewed">${escapeText(reviewSentence(review))}</span>`
+  const { reviewedBy, reviewedOn, result, counts, ignored } = review
+  const said = t.review.checked(
+    reviewedBy,
+    reviewedOn ?? t.review.noDate,
+    t.review.results[result] ?? result,
+  )
+  const because = counts ? '' : t.review.because(t.review.ignored[ignored ?? 'stale'])
+  return `<br><span class="reviewed">${escapeText(`${said}${because}`)}</span>`
 }
 
-function footer(): string {
+function footer(t: ReportMessages): string {
+  const link = '<a href="https://github.com/likeBloodMoon/eaa-kit">eaa-kit</a>'
   return `<hr>
 <footer>
   <p>
-    Generated with <a href="https://github.com/likeBloodMoon/eaa-kit">eaa-kit</a>. Automated
-    testing finds a minority of accessibility barriers: it cannot judge whether alternative
-    text is accurate, whether a page makes sense in reading order, or whether a form can
-    actually be completed with a screen reader.
+    ${t.footer.generated(link)}
   </p>
   <p>
-    <strong>A report with no findings is not a compliance statement.</strong> It means
-    nothing was found by this engine, which is not the same as a site being accessible.
+    ${t.footer.claim}
   </p>
 </footer>`
 }
@@ -730,7 +757,7 @@ ul.page-list { margin: 0.35rem 0 0; padding-left: 1.25rem; }
  * unevaluated count sits in the same row, in the same type size, rather than in
  * a section further down that nobody scrolls to.
  */
-function scoreboard(audits: readonly PageAudit[]): string {
+function scoreboard(audits: readonly PageAudit[], t: ReportMessages): string {
   const counted = new Map<string, number>()
   for (const issue of groupIssues(audits)) {
     const key = impactLabel(issue.impact)
@@ -743,18 +770,18 @@ function scoreboard(audits: readonly PageAudit[]): string {
   // implying the tool went looking for things it did not find.
   const tiles = IMPACT_ORDER.filter((level) => (counted.get(level) ?? 0) > 0).map(
     (level) =>
-      `<li class="tile ${level}"><span class="figure">${counted.get(level)}</span> <span class="label">${level}</span></li>`,
+      `<li class="tile ${level}"><span class="figure">${counted.get(level)}</span> <span class="label">${t.impacts[level]}</span></li>`,
   )
 
   if (tiles.length === 0) {
     tiles.push(
-      '<li class="tile none"><span class="figure">0</span> <span class="label">violations</span></li>',
+      `<li class="tile none"><span class="figure">0</span> <span class="label">${t.scoreboard.violations}</span></li>`,
     )
   }
 
   if (blind.length > 0) {
     tiles.push(
-      `<li class="tile unchecked"><span class="figure">${blind.length}</span> <span class="label">not evaluated</span></li>`,
+      `<li class="tile unchecked"><span class="figure">${blind.length}</span> <span class="label">${t.scoreboard.notEvaluated}</span></li>`,
     )
   }
 
@@ -770,28 +797,25 @@ function scoreboard(audits: readonly PageAudit[]): string {
  * header is one line in one file, and a per-page listing reports it as many
  * findings without ever saying they are the same defect.
  */
-function issues(audits: readonly PageAudit[], options: HtmlReportOptions): string {
+function issues(audits: readonly PageAudit[], options: Context): string {
+  const { t } = options
   const found = groupIssues(audits)
   if (found.length === 0) return ''
 
   const { elements, occurrences } = issueTotals(found)
 
   const intro =
-    occurrences === elements
-      ? `${count(elements, 'distinct element')} to fix.`
-      : `${count(occurrences, 'violation')} across the site, from ${count(elements, 'distinct element')}.`
+    occurrences === elements ? t.issues.distinct(elements) : t.issues.spread(occurrences, elements)
 
-  return `<h2 id="issues">What to fix</h2>
+  return `<h2 id="issues">${escapeText(t.issues.heading)}</h2>
 <p class="intro">${escapeText(intro)}</p>
 <ol class="issues">
 ${found.map((issue) => issueSection(issue, options)).join('\n')}
 </ol>`
 }
 
-function issueSection(
-  issue: ReturnType<typeof groupIssues>[number],
-  options: HtmlReportOptions,
-): string {
+function issueSection(issue: ReturnType<typeof groupIssues>[number], options: Context): string {
+  const { t } = options
   const impact = impactLabel(issue.impact)
   const criteria =
     issue.successCriteria.length > 0
@@ -799,8 +823,8 @@ function issueSection(
       : ''
 
   return `<li class="issue">
-<h3><span class="badge ${impact}">${impact}</span> <code>${escapeText(issue.ruleId)}</code> ${criteria}</h3>
-<p class="help">${escapeText(issue.help)}</p>
+<h3><span class="badge ${impact}">${t.impacts[impact]}</span> <code>${escapeText(issue.ruleId)}</code> ${criteria}</h3>
+<p class="help">${help(issue, t)}</p>
 ${remediationBlock(issue.ruleId, issue.elements[0]?.html, options)}
 ${issue.elements
   .slice(0, MAX_NODES)
@@ -808,7 +832,7 @@ ${issue.elements
   .join('\n')}
 ${
   issue.elements.length > MAX_NODES
-    ? `<p class="more">…and ${count(issue.elements.length - MAX_NODES, 'more element')}</p>`
+    ? `<p class="more">${t.issues.more(issue.elements.length - MAX_NODES)}</p>`
     : ''
 }
 </li>`
@@ -823,27 +847,35 @@ ${
  * code either — the closer it gets to the line as it should have been, the less
  * of that translation is left to them.
  */
-function remediationBlock(
-  ruleId: string,
-  html: string | undefined,
-  options: HtmlReportOptions,
-): string {
+function remediationBlock(ruleId: string, html: string | undefined, options: Context): string {
   const remediation = remediationFor(ruleId, options.framework)
   if (remediation === undefined) return ''
 
-  const example = html === undefined ? undefined : remediation.example?.(html)
+  const { t } = options
+  let example = html === undefined ? undefined : remediation.example?.(html)
+  for (const [standIn, translated] of Object.entries(t.placeholders)) {
+    example = example?.replace(standIn, () => translated)
+  }
+
+  const translated = t.rules[ruleId]
+  const overlay = options.framework && t.frameworkFixes[options.framework]?.[ruleId]
+  const why = translated ? escapeText(translated.why) : english(escapeText(remediation.why), t)
+  const fix = translated
+    ? escapeText(overlay || translated.fix)
+    : english(escapeText(remediation.fix), t)
 
   return `<div class="remediation">
-<p class="why">${escapeText(remediation.why)}</p>
-<p class="fix"><strong>Fix.</strong> ${escapeText(remediation.fix)}</p>
+<p class="why">${why}</p>
+<p class="fix"><strong>${t.issues.fix}</strong> ${fix}</p>
 ${example === undefined ? '' : `<pre class="suggested"><code>${escapeText(collapse(example, MAX_SNIPPET))}</code></pre>`}
 </div>`
 }
 
 function issueElement(
   element: ReturnType<typeof groupIssues>[number]['elements'][number],
-  options: HtmlReportOptions,
+  options: Context,
 ): string {
+  const { t } = options
   const sources = [
     ...new Set(
       element.pages
@@ -863,17 +895,17 @@ function issueElement(
 
   return `<div class="element">
 <pre><code>${escapeText(collapse(element.html, MAX_SNIPPET))}</code></pre>
-${component === undefined ? '' : `<p class="written-in">Written in <code>${escapeText(componentPath(component))}</code></p>`}
+${component === undefined ? '' : `<p class="written-in">${t.issues.writtenIn} <code>${escapeText(componentPath(component))}</code></p>`}
 ${element.selector === '' ? '' : `<p class="selector"><code>${escapeText(element.selector)}</code></p>`}
-<p class="reach">Found on ${count(element.pages.length, 'page')}.${
-    isShared(element) ? ' <strong>Identical on each — likely one shared component.</strong>' : ''
+<p class="reach">${t.issues.foundOn(element.pages.length)}${
+    isShared(element) ? ` <strong>${t.issues.shared}</strong>` : ''
   }</p>
 ${
   sources.length > 0
-    ? `<p class="sources">Source: ${sources.map((source) => `<code>${escapeText(source)}</code>`).join(', ')}</p>`
+    ? `<p class="sources">${t.issues.source} ${sources.map((source) => `<code>${escapeText(source)}</code>`).join(', ')}</p>`
     : ''
 }
-<details><summary>${count(element.pages.length, 'page')}</summary><ul class="page-list">${list}</ul></details>
+<details><summary>${t.issues.pages(element.pages.length)}</summary><ul class="page-list">${list}</ul></details>
 </div>`
 }
 
@@ -884,7 +916,7 @@ ${
  * This document is read once by somebody deciding what to do, not printed on
  * every run by somebody who has read it before.
  */
-function manualBlock(ruleId: string, finding: IncompleteFinding): string {
+function manualBlock(ruleId: string, finding: IncompleteFinding, t: ReportMessages): string {
   const manual = manualCheckFor(ruleId)
   const links = finding.successCriteria
     .map((criterion) => {
@@ -897,10 +929,14 @@ function manualBlock(ruleId: string, finding: IncompleteFinding): string {
 
   if (manual === undefined && links.length === 0) return ''
 
+  const translated = t.manual[ruleId]
+  const check =
+    translated === undefined ? english(escapeText(manual?.check ?? ''), t) : escapeText(translated)
+
   return [
-    manual === undefined ? '' : `    <p class="manual">${escapeText(manual.check)}</p>`,
+    manual === undefined ? '' : `    <p class="manual">${check}</p>`,
     manual?.browserAnswers === true
-      ? '    <p class="manual browser">Or run the audit again with <code>--browser</code>.</p>'
+      ? `    <p class="manual browser">${t.notEvaluated.browser}</p>`
       : '',
     links.length === 0 ? '' : `    <p class="criteria">${links.join(' · ')}</p>`,
   ]

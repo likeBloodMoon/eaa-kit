@@ -67,6 +67,8 @@ export async function loadConfig(options: LoadConfigOptions = {}): Promise<Loade
 export interface LoadedAuditConfig {
   /** The `audit` block, or undefined where the file has none. */
   audit: AuditConfig | undefined
+  /** `site.locale` as written, for a report in the site's language. */
+  siteLocale: string | undefined
   /** Absolute path of the file it came from. */
   path: string
 }
@@ -94,7 +96,15 @@ export async function loadAuditConfig(
     })
   }
 
-  return { audit: parseAuditConfig(await readConfigFile(file), path.basename(file)), path: file }
+  const value = await readConfigFile(file)
+  // Read loosely: whether the statement's half of the file is valid is for the
+  // statement command to say, and not a reason for an audit to stop.
+  const locale = (value as { site?: { locale?: unknown } } | undefined)?.site?.locale
+  return {
+    audit: parseAuditConfig(value, path.basename(file)),
+    siteLocale: typeof locale === 'string' ? locale : undefined,
+    path: file,
+  }
 }
 
 function readConfigFile(file: string): Promise<unknown> {

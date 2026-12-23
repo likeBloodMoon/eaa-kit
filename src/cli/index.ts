@@ -4,6 +4,7 @@ import { Command, InvalidArgumentError } from 'commander'
 import { DEFAULT_BASELINE_FILE } from '../audit/baseline.ts'
 import { basicAuth, parseHeader } from '../audit/headers.ts'
 import { DEFAULT_FAIL_ON, IMPACT_LEVELS } from '../audit/impact.ts'
+import { REPORT_LANGUAGES } from '../audit/report/messages/index.ts'
 import { DEFAULT_REVIEW_FILE } from '../audit/review.ts'
 import {
   COUNTRIES,
@@ -211,6 +212,11 @@ program
     parseFormat,
   )
   .option('--output <path>', 'write the report to a file instead of stdout')
+  .option(
+    '--report-lang <lang>',
+    `language of the HTML report (${REPORT_LANGUAGES.join('|')}; default: the site's, from the config)`,
+    oneOf(REPORT_LANGUAGES),
+  )
   .option(
     '--summary <path>',
     'also write a Markdown summary of what this run found, e.g. to $GITHUB_STEP_SUMMARY',

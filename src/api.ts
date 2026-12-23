@@ -1,5 +1,6 @@
 import type { ImpactLevel } from './audit/impact.ts'
 import type { JsonReport } from './audit/report/json.ts'
+import type { ReportLanguage } from './audit/report/messages/index.ts'
 import type { CommandMessage } from './cli/command.ts'
 import type { RedirectMode } from './config/define.ts'
 import type { NextStep } from './next.ts'
@@ -87,6 +88,11 @@ export interface AuditOptions {
   headers?: Record<string, string>
   /** Also write the HTML report to this path. */
   htmlReport?: string
+  /**
+   * The HTML report's language. Without it, `site.locale` in the config decides,
+   * where the report has been written in that language, and English otherwise.
+   */
+  reportLang?: ReportLanguage
   /** Also write the Markdown summary to this path. */
   summary?: string
   /** Called with each progress line and diagnostic as it happens. */
@@ -222,6 +228,7 @@ function flagsFrom(options: AuditOptions) {
     'maxDepth',
     'redirects',
     'htmlReport',
+    'reportLang',
     'summary',
   ] as const
   const flags: Record<string, unknown> = {}

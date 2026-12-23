@@ -17,6 +17,7 @@ import type { PageCache } from '../audit/cache.ts'
 import type { CollectedPage } from '../audit/collect.ts'
 import { type RunCompleteness, runCompleteness } from '../audit/completeness.ts'
 import type { ComponentLocation } from '../audit/component.ts'
+import type { ReportLanguage } from '../audit/report/messages/index.ts'
 import { DEFAULT_TAGS } from '../audit/result.ts'
 import type { ReviewOptions } from '../audit/review.ts'
 import { TOOL_VERSION } from '../version.ts'
@@ -87,6 +88,11 @@ export interface AuditCommandOptions extends CrawlCommandOptions {
    * the HTML page is the one they can open, keep, and send on.
    */
   htmlReport?: string
+  /**
+   * The language of the HTML report, English without one. `auditDefaults` fills
+   * it in from the site's own language where the config names one.
+   */
+  reportLang?: ReportLanguage
   /**
    * Also write the Markdown summary here, beside whatever `format` produces.
    * For CI: point it at `$GITHUB_STEP_SUMMARY` and the job page shows what this
@@ -516,7 +522,9 @@ async function render(
     }
     case 'html': {
       const { buildHtmlReport } = await import('../audit/report/html.ts')
+      const { loadMessages } = await import('../audit/report/messages/index.ts')
       return buildHtmlReport(audits, {
+        messages: await loadMessages(options.reportLang ?? 'en'),
         ...(await fromTheProject(audits, options)),
         directory: dir,
         failOn,

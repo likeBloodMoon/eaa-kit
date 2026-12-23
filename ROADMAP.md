@@ -43,7 +43,9 @@ having to learn the tool first. These releases get there:
   releases of real use before 1.0 freezes it. The languages planned for 0.12.0 moved to
   0.13.0 unchanged.
 - **0.13.0 — your language.** The HTML report in de, fr, nl, es and it, the citations
-  recorded for all fifteen countries, and the native-speaker reviews started.
+  recorded for all fifteen countries, and the native-speaker reviews started. *Done:* the
+  report's five languages, following `site.locale`. *Open:* the citations for the original
+  seven countries, and the reviews, which now include the report's texts.
 - **1.0.0 — the promise, kept.** A public `audit()` API, the contracts frozen under semver,
   and "everything works" shown by tests that run the tool the way its users do, on every
   platform, against real projects and hostile input. See

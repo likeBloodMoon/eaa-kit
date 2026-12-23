@@ -252,9 +252,15 @@ export async function auditDefaults(
     ...(options.config ? { path: options.config } : {}),
   })
 
-  if (!loaded?.audit) return {}
-  note(`Defaults from ${path.basename(loaded.path)}`)
-  return loaded.audit
+  if (!loaded) return {}
+  const { audit, siteLocale } = loaded
+  if (audit) note(`Defaults from ${path.basename(loaded.path)}`)
+
+  // The report goes to whoever owns the site, so it is written in the site's
+  // language unless the project asked for another.
+  const { reportLanguage } = await import('../audit/report/messages/index.ts')
+  const language = siteLocale === undefined ? undefined : reportLanguage(siteLocale)
+  return { ...(language === undefined ? {} : { reportLang: language }), ...audit }
 }
 
 /**

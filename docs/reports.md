@@ -491,6 +491,15 @@ rules the engine could not evaluate.
   place this document could overstate, because the same run may have left whole rule
   categories unchecked, and a reader who stops at the top would take it for a clean site.
 
+- **It is written in the site's language.** German, French, Dutch, Spanish and Italian,
+  besides English: with `site.locale` set to `de-AT` in the config, the report is in German.
+  `--report-lang fr`, or `reportLang` in the config's `audit` block, asks for another. A site
+  in a language the report has not been written in gets English. The verdict, the advice for
+  each rule and the checks to do by hand are all translated; WCAG's names for its criteria,
+  a server's error and rules nobody has translated stay in English and are marked `lang="en"`,
+  so a screen reader pronounces them properly. The translations have not been reviewed by
+  native speakers yet, and corrections are welcome. The console, JSON, SARIF and Markdown
+  reports stay in English.
 - **It says what changed since the baseline.** With `--baseline`, a section under the
   verdict counts the new violations, the elements the baseline still accepts, the entries
   that no longer match anything (fixed, or gone) and any that have expired.

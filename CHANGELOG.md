@@ -11,6 +11,18 @@ consumers must ignore what they do not recognise.
 
 ## Unreleased
 
+### Added
+
+- **The HTML report in the site's language**: German, French, Dutch, Spanish and Italian,
+  besides English. It follows `site.locale` in the config, so a project whose config says
+  `de-AT` now gets a German report where it used to get an English one. `--report-lang`,
+  `audit.reportLang` in the config and `reportLang` in the library API ask for a language by
+  name; `--report-lang en` brings the English report back, and its text has not changed.
+  Everything this project writes is translated, down to the advice for each rule and the
+  checks to do by hand. What it did not write stays in English, marked as English. The
+  translations have not been reviewed by native speakers yet. The console, JSON, SARIF and
+  Markdown reports are unchanged.
+
 ### Fixed
 
 - **`doctor` no longer says it twice.** A project with nothing to audit was reported as

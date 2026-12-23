@@ -78,6 +78,7 @@ Every option is optional.
 | `headers` | | Request headers for a site behind a login. Sent only to the audited site, never written into the report |
 | `confirm` | answers no | Asked when `url` redirects to another site and `redirects` is `ask` |
 | `htmlReport`, `summary` | | Also write the HTML report or the Markdown summary to these paths |
+| `reportLang` | the site's | The HTML report's language: `en`, `de`, `fr`, `nl`, `es` or `it`. Without it, `site.locale` in the config decides |
 | `onMessage` | | Called with each message as it is said, to show progress |
 
 A config file's `format` and `output` are ignored: the report always comes back in
