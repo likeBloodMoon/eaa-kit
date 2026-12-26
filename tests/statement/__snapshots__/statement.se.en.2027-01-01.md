@@ -74,6 +74,7 @@ Digitaliseringsmyndigheten, the Swedish government agency for digitalisation, wh
 supervises e-commerce services under the Act.
 
 Digitaliseringsmyndigheten
+https://www.digitaliseringsmyndigheten.se
 
 Websites and mobile applications of public sector bodies fall under a separate act, which
 requires an accessibility statement of its own. This document is not that statement.

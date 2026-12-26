@@ -74,6 +74,7 @@ Om du inte är nöjd med vårt svar kan du anmäla saken till Digitaliseringsmyn
 har tillsyn över e-handelstjänster enligt lagen.
 
 Digitaliseringsmyndigheten
+https://www.digitaliseringsmyndigheten.se
 
 Offentliga aktörers webbplatser och mobila applikationer omfattas av en annan lag, som
 kräver en egen tillgänglighetsredogörelse. Det här dokumentet ersätter inte den.

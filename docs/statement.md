@@ -188,7 +188,7 @@ is the French statement, and there is no French rendering of the Austrian one.
 | `CZ` | `cs`, `en` | Zákon č. 424/2023 Sb., o požadavcích na přístupnost některých výrobků a služeb | [Česká obchodní inspekce](https://coi.gov.cz) (ČOI) for e-commerce, and says supervision is split |
 | `DK` | `da`, `en` | Lov nr. 801 af 7. juni 2022 om tilgængelighedskrav for produkter og tjenester | [Sikkerhedsstyrelsen](https://www.sik.dk) for e-commerce, and says supervision is split |
 | `FI` | `fi`, `en` | Laki digitaalisten palvelujen tarjoamisesta (306/2019), as amended for the Directive | [Traficom](https://www.traficom.fi) |
-| `SE` | `sv`, `en` | Lag (2023:254) om vissa produkters och tjänsters tillgänglighet | [Post- och telestyrelsen](https://pts.se) (PTS) until 31 December 2026; Digitaliseringsmyndigheten from 1 January 2027 |
+| `SE` | `sv`, `en` | Lag (2023:254) om vissa produkters och tjänsters tillgänglighet | [Post- och telestyrelsen](https://pts.se) (PTS) until 31 December 2026; [Digitaliseringsmyndigheten](https://www.digitaliseringsmyndigheten.se) from 1 January 2027 |
 
 `eaa-kit countries` prints the same list in the terminal, and `--json` prints it for
 anything that wants to build on it.
@@ -198,9 +198,9 @@ Digitaliseringsmyndigheten on 1 January 2027, and from that day the new body sup
 the Act (förordning 2026:1769, 21 §). A Swedish statement generated before that day names
 PTS, and one generated on or after it names Digitaliseringsmyndigheten, whichever version
 of eaa-kit is installed. Regenerate a Swedish statement after New Year, or generate it now
-with `--date 2027-01-01` if it goes live then. The new agency had not published a web
-address when this was written, so the statement names it without a link; add one by hand
-when it exists.
+with `--date 2027-01-01` if it goes live then. The new agency's web
+address is in the statement from 0.13.0; a statement made with an earlier version names the
+agency without it.
 
 **How the newer countries were checked.** The eight countries added in 0.8.0 and 0.9.0
 (Belgium, Czechia, Denmark, Finland, Ireland, Poland, Portugal and Sweden) were written from

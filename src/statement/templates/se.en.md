@@ -137,6 +137,7 @@ Digitaliseringsmyndigheten, the Swedish government agency for digitalisation, wh
 supervises e-commerce services under the Act.
 
 Digitaliseringsmyndigheten
+https://www.digitaliseringsmyndigheten.se
 {{/if}}
 
 Websites and mobile applications of public sector bodies fall under a separate act, which

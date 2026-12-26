@@ -147,8 +147,11 @@ The seven countries eaa-kit started with (AT, CH, DE, ES, FR, IT, NL) follow in
   on, and `eaa-kit statement --date` previews either side. Confirmed again on 22 November
   2026 against [lagen.nu's text of SFS 2026:1769](https://lagen.nu/2026:1769), whose
   transitional provision repeals the instructions for both Post- och telestyrelsen
-  (2007:951) and Myndigheten för digital förvaltning (2018:1486). No web address for the
-  new agency had been published, so the post-switch templates name it without a link.
+  (2007:951) and Myndigheten för digital förvaltning (2018:1486). Since
+  26 December 2026 the post-switch templates also give its web address, https://www.digitaliseringsmyndigheten.se,
+  which [PTS](https://pts.se/en/about-us/from-pts-to-the-swedish-digitalisation-authority--practical-information/)
+  and [Digg](https://www.digg.se/om-oss/kontakta-oss/fran-digg-till-digitaliseringsmyndigheten---praktisk-information)
+  both announce as the new agency's from 1 January 2027.
 
 ## The original seven
 
