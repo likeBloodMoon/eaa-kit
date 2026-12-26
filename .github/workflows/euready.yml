@@ -1,0 +1,21 @@
+# Checks this repository with euready: the Cyber Resilience Act side of what eaa-kit
+# covers for accessibility. Readiness checks, not legal advice.
+name: euready
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # For the findings in code scanning.
+  security-events: write
+
+jobs:
+  euready:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: likeBloodMoon/euready@v0
