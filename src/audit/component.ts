@@ -50,6 +50,14 @@ const MAX_FILES = 2000
 /** Bytes per file. A source file past this is generated or vendored. */
 const MAX_BYTES = 512 * 1024
 
+/**
+ * What eaa-kit's own HTML reports and statements carry in their head.
+ *
+ * A report saved in the project quotes every failing element, so read as source
+ * it either claims the element itself or makes the file that wrote it ambiguous.
+ */
+const OWN_OUTPUT = '<meta name="generator" content="eaa-kit '
+
 export interface ComponentIndex {
   /** Project-relative path to its contents. */
   files: Map<string, string>
@@ -73,7 +81,8 @@ export async function buildComponentIndex(cwd: string): Promise<ComponentIndex> 
   for (const relative of found.slice(0, MAX_FILES).sort()) {
     try {
       const source = await readFile(path.resolve(cwd, relative), 'utf8')
-      if (source.length <= MAX_BYTES) files.set(toPosix(relative), source)
+      if (source.length > MAX_BYTES || source.includes(OWN_OUTPUT)) continue
+      files.set(toPosix(relative), source)
     } catch {
       // Unreadable is not source we can search.
     }

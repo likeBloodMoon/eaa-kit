@@ -64,6 +64,23 @@ describe('componentFor', () => {
     expect(componentFor(index, '<img src="/logo.png">')?.file).toBe('components/Header.jsx')
   })
 
+  it('never reads a report eaa-kit saved in the project as source', async () => {
+    // It quotes the failing element, so it used to be named as the file to fix,
+    // or make the real one ambiguous so that neither was named.
+    const report =
+      '<html><head><meta name="generator" content="eaa-kit 0.13.0"></head><body><img src="/logo.png"></body></html>'
+    const index = await buildComponentIndex(
+      await project({
+        'components/Header.jsx': 'export default () => <img src="/logo.png" />',
+        'report.html': report,
+      }),
+    )
+
+    expect(componentFor(index, '<img src="/logo.png">')?.file).toBe('components/Header.jsx')
+    const alone = await buildComponentIndex(await project({ 'report.html': report }))
+    expect(componentFor(alone, '<img src="/logo.png">')).toBeUndefined()
+  })
+
   it('names nothing when two files could be it', async () => {
     // A wrong file sends somebody to edit code that was not the cause, which
     // costs more than the minute it saved.
