@@ -54,7 +54,7 @@ having to learn the tool first. These releases get there:
 Known before 1.0: on 1 January 2027, supervision under the Swedish Act moves from Post- och
 telestyrelsen to Digitaliseringsmyndigheten (förordning 2026:1769, 21 §). *Done in
 0.11.0:* the templates switch on the date a statement is generated. The new agency's web
-address goes in once it publishes one. See [docs/citations.md](docs/citations.md#sweden-se).
+address, published since, is in from 0.13.0. See [docs/citations.md](docs/citations.md#sweden-se).
 
 ## 1.0.0 — the promise, kept
 

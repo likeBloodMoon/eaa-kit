@@ -7,7 +7,7 @@ from one minor version to the next is how you get a fix; there are no backports.
 
 | Version | Supported |
 | --- | --- |
-| 0.11.x | Yes |
+| 0.13.x | Yes |
 | Older | No |
 
 ## Reporting a vulnerability

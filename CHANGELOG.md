@@ -9,7 +9,10 @@ move: the JSON report's `schemaVersion` and the baseline file's. Both are bumped
 a field is removed, renamed, or changes meaning — new fields may appear without one, so
 consumers must ignore what they do not recognise.
 
-## Unreleased
+## 0.13.0 — 2026-12-26
+
+Your language: the HTML report in six languages, and statements checked against the law
+again. 0.12.0 was never published to npm, so an upgrade from 0.11.1 brings its changes too.
 
 ### Added
 
@@ -36,6 +39,12 @@ consumers must ignore what they do not recognise.
 - **The Spanish and Dutch statements** describe who supervises what as the law does.
   All seven original countries were checked for this; [the citations](docs/citations.md) now
   cover all fifteen.
+- **The Swedish statement links the new supervisor.** Digitaliseringsmyndigheten replaces
+  Post- och telestyrelsen on 1 January 2027 and has now published its web address, so a
+  statement generated from that day on gives it.
+- **A report saved in the project is no longer read as source.** It quotes the failing
+  elements, so the next audit could name `report.html` as the file to fix, or find two
+  candidates and name neither. eaa-kit's own reports and statements are now skipped.
 - **`doctor` no longer says it twice.** A project with nothing to audit was reported as
   "nothing to audit: an audit would do nothing: …". It now reads "nothing to audit: …", or
   "nothing to audit yet: build the site with … first" when a build would fix it.
